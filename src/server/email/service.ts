@@ -29,6 +29,14 @@ function getEmailConfig() {
   };
 }
 
+function shouldSendEmails() {
+  if (process.env.EMAIL_MODE) {
+    return process.env.EMAIL_MODE === "send";
+  }
+
+  return process.env.VERCEL_ENV === "production";
+}
+
 export async function sendEmail({
   to,
   subject,
@@ -36,6 +44,12 @@ export async function sendEmail({
   text,
   replyTo,
 }: SendEmailInput) {
+  if (!shouldSendEmails()) {
+    console.info("E-mail non envoyé (mode test) :", subject, "→", to);
+
+    return { messageId: "log" };
+  }
+
   const { apiKey, senderEmail, senderName } = getEmailConfig();
 
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
