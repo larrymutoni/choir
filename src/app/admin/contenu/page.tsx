@@ -4,9 +4,12 @@ import { contentArrayToMap } from "@/lib/content";
 import { getSupabaseImageUrl } from "@/lib/images";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canAccess, requirePermission } from "@/lib/auth";
+import { PRIVACY_ADMIN_PAGE, PRIVACY_DEFAULTS } from "@/lib/privacy-policy";
 import { listSiteContent } from "@/server/content/repository";
 
 const pageContentDefaults: Record<string, string> = {
+  ...PRIVACY_DEFAULTS,
+
   home_spirit_eyebrow: "L’esprit du groupe",
   home_spirit_title: "Chanter, écouter, partager.",
   home_spirit_text:
@@ -368,6 +371,8 @@ const pages = [
       },
     ],
   },
+
+  PRIVACY_ADMIN_PAGE,
 ];
 
 type SiteImageRow = {

@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, Send, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
@@ -118,6 +119,18 @@ export function ContactForm() {
           />
         </div>
       </div>
+
+      <p className="mt-5 text-xs leading-6 text-[#6d6b63]">
+        Vos informations servent uniquement à répondre à votre message. Pour en
+        savoir plus, consultez la page{" "}
+        <Link
+          href="/vie-privee"
+          className="font-semibold text-[#687a5e] underline decoration-[#687a5e]/40 underline-offset-4 transition hover:decoration-[#687a5e]"
+        >
+          Vie privée
+        </Link>
+        .
+      </p>
 
       {success && (
         <p className="mt-5 flex items-center gap-2 rounded-2xl bg-green-50 px-4 py-3 text-sm font-semibold text-green-700">

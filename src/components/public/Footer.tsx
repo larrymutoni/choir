@@ -82,7 +82,15 @@ export async function Footer() {
 
       <div className="border-t border-white/10">
         <div className="page-shell flex flex-col gap-3 py-4 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Chorale Rayon de Soleil Lyon 6.</p>
+          <p>
+            © 2026 Chorale Rayon de Soleil Lyon 6.{" "}
+            <Link
+              href="/vie-privee"
+              className="font-semibold text-[#d8bf7a] underline decoration-[#d8bf7a]/40 underline-offset-4 transition hover:decoration-[#d8bf7a]"
+            >
+              Vie privée
+            </Link>
+          </p>
 
           <a
             href="mailto:larrycarnot@gmail.com"
