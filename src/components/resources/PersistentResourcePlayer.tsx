@@ -105,7 +105,7 @@ export function PersistentResourcePlayer({ children }: { children: ReactNode }) 
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [speed, changeSpeed] = useState(1);
-  const [volume, changeVolume] = useState(1);
+  const [volume, changeVolume] = useState(0.5);
   const [repeat, changeRepeat] = useState(false);
   const [repeatDelay, changeRepeatDelay] = useState(0);
   const [inlineMounted, setInlineMounted] = useState(false);

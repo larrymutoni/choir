@@ -70,7 +70,6 @@ export default async function AboutPage() {
 
   const aboutImage = imageMap.about_main;
   const directorImage = imageMap.choir_director;
-  const membersImage = imageMap.members_board;
 
   const aboutImageUrl = aboutImage
     ? getSupabaseImageUrl(aboutImage.path, aboutImage.updated_at)
@@ -78,10 +77,6 @@ export default async function AboutPage() {
 
   const directorImageUrl = directorImage
     ? getSupabaseImageUrl(directorImage.path, directorImage.updated_at)
-    : "";
-
-  const membersImageUrl = membersImage
-    ? getSupabaseImageUrl(membersImage.path, membersImage.updated_at)
     : "";
 
   const pageTitle =
@@ -108,13 +103,6 @@ export default async function AboutPage() {
 
   const quote =
     content.about_quote || "La musique nous rassemble, une voix après l’autre.";
-
-  const membersTitle =
-    content.about_members_title || "Les visages de la chorale";
-
-  const membersText =
-    content.about_members_text ||
-    "Découvrez les membres qui font vivre la Chorale Rayon de Soleil au fil des répétitions, concerts et moments partagés.";
 
   return (
     <>
@@ -251,38 +239,6 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {membersImageUrl && (
-          <section className="section-space">
-            <div className="page-shell">
-              <Reveal>
-                <div className="grid gap-8 rounded-[2.2rem] border border-[#e6e1d6] bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[0.72fr_1.28fr] lg:items-center">
-                  <div>
-                    <p className="eyebrow">Membres</p>
-
-                    <h2 className="editorial-title mt-4 text-4xl leading-tight text-[#1f1f1a] sm:text-5xl">
-                      {membersTitle}
-                    </h2>
-
-                    <p className="mt-5 text-base leading-8 text-[#6d6b63]">
-                      {membersText}
-                    </p>
-                  </div>
-
-                  <div className="overflow-hidden rounded-[1.8rem] border border-[#e6e1d6] bg-[#f7f5ef]">
-                    <img
-                      src={membersImageUrl}
-                      alt={
-                        membersImage?.alt_text ||
-                        "Trombinoscope des membres de la chorale"
-                      }
-                      className="w-full object-cover"
-                    />
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </section>
-        )}
       </main>
 
       <Footer />

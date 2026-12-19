@@ -259,25 +259,6 @@ const pages = [
           },
         ],
       },
-      {
-        id: "members",
-        title: "Membres",
-        imageKey: "members_board",
-        imageLabel: "Trombinoscope",
-        fields: [
-          {
-            key: "about_members_title",
-            label: "Titre",
-            type: "text" as const,
-          },
-          {
-            key: "about_members_text",
-            label: "Texte",
-            type: "textarea" as const,
-            rows: 3,
-          },
-        ],
-      },
     ],
   },
 
