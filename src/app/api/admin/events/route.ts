@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { message: "Invalid event data." },
+      { message: "Informations de l’événement invalides." },
       { status: 400 },
     );
   }
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    message: "Event created successfully.",
+    message: "Événement créé.",
   });
 }
 
@@ -59,7 +59,7 @@ export async function PUT(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { message: "Invalid event update data." },
+      { message: "Informations de l’événement invalides." },
       { status: 400 },
     );
   }
@@ -76,7 +76,7 @@ export async function PUT(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    message: "Event updated successfully.",
+    message: "Événement modifié.",
   });
 }
 
@@ -88,7 +88,7 @@ export async function DELETE(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { message: "Invalid event delete data." },
+      { message: "Informations de l’événement invalides." },
       { status: 400 },
     );
   }
@@ -106,6 +106,6 @@ export async function DELETE(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    message: "Event deleted successfully.",
+    message: "Événement supprimé.",
   });
 }

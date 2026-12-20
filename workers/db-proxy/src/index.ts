@@ -1,5 +1,7 @@
 import { Env, isAuthorized, json } from "./http";
 
+import { checkThrottle, clearThrottle, recordThrottle } from "./throttle";
+
 import {
   deleteUserAvatar,
   serveUserAvatar,
@@ -539,6 +541,18 @@ export default {
       /*
        * ACCOUNT SECURITY / 2FA
        */
+
+      if (request.method === "POST" && url.pathname === "/v1/auth-throttle/check") {
+        return checkThrottle(request, env);
+      }
+
+      if (request.method === "POST" && url.pathname === "/v1/auth-throttle/record") {
+        return recordThrottle(request, env);
+      }
+
+      if (request.method === "POST" && url.pathname === "/v1/auth-throttle/clear") {
+        return clearThrottle(request, env);
+      }
 
       if (request.method === "GET" && url.pathname === "/v1/security") {
         return getSecurityState(request, env);

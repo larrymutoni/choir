@@ -26,7 +26,7 @@ async function requireAdmin() {
   if (!session) {
     return {
       error: NextResponse.json(
-        { message: "Authentication required." },
+        { message: "Connexion requise." },
         { status: 401 },
       ),
     };
@@ -34,7 +34,7 @@ async function requireAdmin() {
 
   if (!hasRolePermission(session, "members")) {
     return {
-      error: NextResponse.json({ message: "Forbidden." }, { status: 403 }),
+      error: NextResponse.json({ message: "Accès refusé." }, { status: 403 }),
     };
   }
 
@@ -56,7 +56,7 @@ export async function GET() {
     console.error("Unable to retrieve authorized emails:", error);
 
     return NextResponse.json(
-      { message: "Unable to retrieve authorized emails." },
+      { message: "Impossible de charger les adresses email." },
       { status: 500 },
     );
   }
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
     const parsed = emailSchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json({ message: "Invalid email." }, { status: 400 });
+      return NextResponse.json({ message: "Adresse email invalide." }, { status: 400 });
     }
 
     const email = parsed.data.email.trim().toLowerCase();
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     console.error("Unable to add authorized email:", error);
 
     return NextResponse.json(
-      { message: "Unable to add authorized email." },
+      { message: "Impossible d’ajouter l’adresse email." },
       { status: 500 },
     );
   }
@@ -120,7 +120,7 @@ export async function DELETE(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { message: "Invalid email ID." },
+        { message: "Adresse email invalide." },
         { status: 400 },
       );
     }
@@ -132,7 +132,7 @@ export async function DELETE(request: Request) {
     console.error("Unable to delete authorized email:", error);
 
     return NextResponse.json(
-      { message: "Unable to delete authorized email." },
+      { message: "Impossible de supprimer l’adresse email." },
       { status: 500 },
     );
   }

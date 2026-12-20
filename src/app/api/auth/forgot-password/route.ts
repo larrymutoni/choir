@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+
 import { requestPasswordReset } from "@/server/auth/password-reset";
+import {
+  TooManyAttemptsError,
+  assertNotBlocked,
+  clientIp,
+  passwordResetRules,
+  recordAttempt,
+  tooManyAttemptsMessage,
+} from "@/server/auth/throttle";
 
 const schema = z.object({
   email: z.string().trim().email().max(254),
@@ -17,7 +26,12 @@ export async function POST(request: Request) {
     );
   }
 
+  const rules = passwordResetRules(parsed.data.email, clientIp(request));
+
   try {
+    await assertNotBlocked(rules);
+    await recordAttempt(rules);
+
     const appUrl = new URL(request.url).origin;
 
     await requestPasswordReset(parsed.data.email, appUrl);
@@ -28,6 +42,13 @@ export async function POST(request: Request) {
         "Si un compte actif existe avec cette adresse, un email a été envoyé.",
     });
   } catch (error) {
+    if (error instanceof TooManyAttemptsError) {
+      return NextResponse.json(
+        { message: tooManyAttemptsMessage(error.retryAfterSeconds) },
+        { status: 429 },
+      );
+    }
+
     console.error("Password reset request failed:", error);
 
     return NextResponse.json(

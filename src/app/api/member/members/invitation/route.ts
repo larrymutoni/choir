@@ -10,9 +10,9 @@ const schema = z.object({ memberId: z.string().uuid() });
 
 export async function POST(request: Request) {
   const session = await getCurrentSession();
-  if (!session) return NextResponse.json({ message: "Authentication required." }, { status: 401 });
+  if (!session) return NextResponse.json({ message: "Connexion requise." }, { status: 401 });
   if (!hasRolePermission(session, "members")) {
-    return NextResponse.json({ message: "Forbidden." }, { status: 403 });
+    return NextResponse.json({ message: "Accès refusé." }, { status: 403 });
   }
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   }
   if (session.role !== "super_admin" && (member.role === "super_admin" ||
       (session.role !== "admin" && member.customRoleId))) {
-    return NextResponse.json({ message: "Forbidden." }, { status: 403 });
+    return NextResponse.json({ message: "Accès refusé." }, { status: 403 });
   }
   try {
     const url = makeInvitationUrl(request.url, member.email, parsed.data.memberId);

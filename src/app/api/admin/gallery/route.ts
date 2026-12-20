@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
   if (!(file instanceof File)) {
     return NextResponse.json(
-      { message: "Image file is required." },
+      { message: "Choisissez une image." },
       { status: 400 },
     );
   }
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { message: "Invalid gallery data." },
+      { message: "Informations de l’image invalides." },
       { status: 400 },
     );
   }
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    message: "Gallery image uploaded successfully.",
+    message: "Image ajoutée.",
   });
 }
 
@@ -113,7 +113,7 @@ export async function PUT(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { message: "Invalid gallery update data." },
+      { message: "Informations de l’image invalides." },
       { status: 400 },
     );
   }
@@ -133,7 +133,7 @@ export async function PUT(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    message: "Gallery image updated successfully.",
+    message: "Image modifiée.",
   });
 }
 
@@ -145,7 +145,7 @@ export async function DELETE(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { message: "Invalid gallery delete data." },
+      { message: "Informations de l’image invalides." },
       { status: 400 },
     );
   }
@@ -159,7 +159,7 @@ export async function DELETE(request: Request) {
     .single();
 
   if (fetchError || !imageRecord) {
-    return NextResponse.json({ message: "Image not found." }, { status: 404 });
+    return NextResponse.json({ message: "Image introuvable." }, { status: 404 });
   }
 
   const { error: deleteDbError } = await supabase
@@ -184,6 +184,6 @@ export async function DELETE(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    message: "Gallery image deleted successfully.",
+    message: "Image supprimée.",
   });
 }

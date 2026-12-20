@@ -13,11 +13,11 @@ const schema = z.object({ confirm: z.literal("SUPPRIMER") });
 export async function DELETE(request: Request) {
   const session = await getCurrentSession();
   if (!session) {
-    return NextResponse.json({ message: "Authentication required." }, { status: 401 });
+    return NextResponse.json({ message: "Connexion requise." }, { status: 401 });
   }
 
   if (!hasRolePermission(session, "gallery")) {
-    return NextResponse.json({ message: "Forbidden." }, { status: 403 });
+    return NextResponse.json({ message: "Accès refusé." }, { status: 403 });
   }
 
   const body: unknown = await request.json().catch(() => null);

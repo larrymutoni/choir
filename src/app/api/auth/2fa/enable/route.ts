@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
+  TooManyAttemptsError,
+  tooManyAttemptsMessage,
+} from "@/server/auth/throttle";
+
+import {
   getCurrentSession,
 } from "@/server/auth/session";
 
@@ -33,7 +38,7 @@ export async function POST() {
       return NextResponse.json(
         {
           message:
-            "Authentication required.",
+            "Connexion requise.",
         },
         { status: 401 },
       );
@@ -74,6 +79,13 @@ export async function POST() {
         challenge.expiresInMinutes,
     });
   } catch (error) {
+    if (error instanceof TooManyAttemptsError) {
+      return NextResponse.json(
+        { message: tooManyAttemptsMessage(error.retryAfterSeconds) },
+        { status: 429 },
+      );
+    }
+
     console.error(
       "2FA enable request failed:",
       error,
@@ -108,7 +120,7 @@ export async function PUT(request: Request) {
       return NextResponse.json(
         {
           message:
-            "Authentication required.",
+            "Connexion requise.",
         },
         { status: 401 },
       );

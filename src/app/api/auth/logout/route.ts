@@ -9,6 +9,6 @@ export async function POST() {
   } catch (error) {
     console.error("Logout failed:", error);
 
-    return NextResponse.json({ message: "Unable to logout." }, { status: 500 });
+    return NextResponse.json({ message: "Impossible de se déconnecter." }, { status: 500 });
   }
 }

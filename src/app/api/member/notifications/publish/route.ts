@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   if (!session) {
     return NextResponse.json(
       {
-        message: "Authentication required.",
+        message: "Connexion requise.",
       },
       {
         status: 401,
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
   if (!canManage(session)) {
     return NextResponse.json(
       {
-        message: "Forbidden.",
+        message: "Accès refusé.",
       },
       {
         status: 403,

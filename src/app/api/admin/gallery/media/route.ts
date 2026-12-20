@@ -27,7 +27,7 @@ async function requireGalleryManager() {
   if (!session) {
     return {
       response: NextResponse.json(
-        { message: "Authentication required." },
+        { message: "Connexion requise." },
         { status: 401 },
       ),
     };
@@ -35,7 +35,7 @@ async function requireGalleryManager() {
 
   if (!hasRolePermission(session, "gallery")) {
     return {
-      response: NextResponse.json({ message: "Forbidden." }, { status: 403 }),
+      response: NextResponse.json({ message: "Accès refusé." }, { status: 403 }),
     };
   }
 

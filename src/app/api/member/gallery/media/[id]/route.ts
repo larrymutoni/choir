@@ -16,7 +16,7 @@ export async function GET(
 
   if (!session) {
     return NextResponse.json(
-      { message: "Authentication required." },
+      { message: "Connexion requise." },
       { status: 401 },
     );
   }

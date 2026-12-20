@@ -63,7 +63,7 @@ async function requireGalleryManager() {
         NextResponse.json(
           {
             message:
-              "Authentication required.",
+              "Connexion requise.",
           },
           {
             status: 401,
@@ -83,7 +83,7 @@ async function requireGalleryManager() {
         NextResponse.json(
           {
             message:
-              "Forbidden.",
+              "Accès refusé.",
           },
           {
             status: 403,
