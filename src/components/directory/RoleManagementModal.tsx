@@ -25,6 +25,7 @@ type Permissions = {
   calendar: boolean;
   resources: boolean;
   content: boolean;
+  documents: boolean;
   images: boolean;
   gallery: boolean;
   settings: boolean;
@@ -67,6 +68,7 @@ const emptyPermissions:
   calendar: false,
   resources: false,
   content: false,
+  documents: false,
   images: false,
   gallery: false,
   settings: false,
@@ -91,6 +93,10 @@ const permissionRows: Array<{
   {
     key: "content",
     label: "Gérer les pages du site",
+  },
+  {
+    key: "documents",
+    label: "Gérer les documents",
   },
   {
     key: "gallery",

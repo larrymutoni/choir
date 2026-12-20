@@ -31,6 +31,7 @@ type SessionRow = {
   system_calendar: number;
   system_resources: number;
   system_content: number;
+  system_documents: number;
   system_images: number;
   system_gallery: number;
   system_settings: number;
@@ -48,6 +49,10 @@ type SessionRow = {
     | null;
 
   custom_content:
+    | number
+    | null;
+
+  custom_documents:
     | number
     | null;
 
@@ -171,6 +176,8 @@ export async function findSession(
           AS system_resources,
         roles.content
           AS system_content,
+        roles.documents
+          AS system_documents,
         roles.images
           AS system_images,
         roles.gallery
@@ -186,6 +193,8 @@ export async function findSession(
           AS custom_resources,
         custom_roles.content
           AS custom_content,
+        custom_roles.documents
+          AS custom_documents,
         custom_roles.images
           AS custom_images,
         custom_roles.gallery
@@ -285,6 +294,11 @@ export async function findSession(
     content: permission(
       row.system_content,
       row.custom_content,
+    ),
+
+    documents: permission(
+      row.system_documents,
+      row.custom_documents,
     ),
 
     images: permission(

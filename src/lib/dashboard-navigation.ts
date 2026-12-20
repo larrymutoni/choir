@@ -16,6 +16,7 @@ export type DashboardIconKey =
   | "content"
   | "images"
   | "siteGallery"
+  | "documents"
   | "settings";
 
 export type DashboardNavigationItem = {
@@ -51,6 +52,12 @@ export const dashboardNavigationItems:
       label: "Galerie",
       href: "/membre/galerie",
       iconKey: "siteGallery",
+      group: "main",
+    },
+    {
+      label: "Documents",
+      href: "/membre/documents",
+      iconKey: "documents",
       group: "main",
     },
     {

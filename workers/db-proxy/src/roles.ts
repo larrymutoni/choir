@@ -9,6 +9,7 @@ type Permissions = {
   calendar: boolean;
   resources: boolean;
   content: boolean;
+  documents: boolean;
   images: boolean;
   gallery: boolean;
   settings: boolean;
@@ -19,6 +20,7 @@ type PermissionRow = {
   calendar: number;
   resources: number;
   content: number;
+  documents: number;
   images: number;
   gallery: number;
   settings: number;
@@ -41,6 +43,7 @@ const fullPermissions: Permissions = {
   calendar: true,
   resources: true,
   content: true,
+  documents: true,
   images: true,
   gallery: true,
   settings: true,
@@ -58,6 +61,8 @@ function mapPermissions(
       Boolean(row.resources),
     content:
       Boolean(row.content),
+    documents:
+      Boolean(row.documents),
     images:
       Boolean(row.images),
     gallery:
@@ -94,6 +99,8 @@ function normalizePermissions(
       raw.resources === true,
     content:
       raw.content === true,
+    documents:
+      raw.documents === true,
     images:
       raw.images === true,
     gallery:
@@ -174,6 +181,7 @@ export async function listCustomRoles(
         calendar,
         resources,
         content,
+        documents,
         images,
         gallery,
         settings
@@ -196,6 +204,7 @@ export async function listCustomRoles(
         custom_roles.calendar,
         custom_roles.resources,
         custom_roles.content,
+        custom_roles.documents,
         custom_roles.images,
         custom_roles.gallery,
         custom_roles.settings,
@@ -344,13 +353,14 @@ export async function createCustomRole(
       calendar,
       resources,
       content,
+      documents,
       images,
       gallery,
       settings,
       created_at,
       updated_at
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
   )
     .bind(
@@ -367,6 +377,9 @@ export async function createCustomRole(
       ),
       Number(
         permissions.content,
+      ),
+      Number(
+        permissions.documents,
       ),
       Number(
         permissions.images,
@@ -450,6 +463,7 @@ export async function updateCustomRole(
         calendar = ?,
         resources = ?,
         content = ?,
+        documents = ?,
         images = ?,
         gallery = ?,
         settings = ?
@@ -468,6 +482,9 @@ export async function updateCustomRole(
         ),
         Number(
           permissions.content,
+        ),
+        Number(
+          permissions.documents,
         ),
         Number(
           permissions.images,
@@ -537,6 +554,7 @@ export async function updateCustomRole(
         calendar = ?,
         resources = ?,
         content = ?,
+        documents = ?,
         images = ?,
         gallery = ?,
         settings = ?,
@@ -557,6 +575,9 @@ export async function updateCustomRole(
         ),
         Number(
           permissions.content,
+        ),
+        Number(
+          permissions.documents,
         ),
         Number(
           permissions.images,

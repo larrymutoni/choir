@@ -48,6 +48,11 @@ const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",
 
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/msword",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.oasis.opendocument.text",
+  "application/vnd.oasis.opendocument.spreadsheet",
 
   "image/jpeg",
   "image/png",

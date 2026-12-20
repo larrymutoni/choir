@@ -5,6 +5,19 @@ import { checkThrottle, clearThrottle, recordThrottle } from "./throttle";
 import { deletePublicFile, putPublicFile, servePublicFile } from "./public-files";
 
 import {
+  archiveResponses,
+  createCategory,
+  createDocument,
+  createResponse,
+  deleteCategory,
+  handleResponse,
+  listDocuments,
+  listResponses,
+  updateCategory,
+  updateDocument,
+} from "./documents";
+
+import {
   deleteUserAvatar,
   serveUserAvatar,
   updateUserPassword,
@@ -565,6 +578,52 @@ export default {
         if (request.method === "DELETE") {
           return deletePublicFile(env, key);
         }
+      }
+
+      if (url.pathname === "/v1/documents") {
+        if (request.method === "GET") {
+          return listDocuments(request, env);
+        }
+
+        if (request.method === "POST") {
+          return createDocument(request, env);
+        }
+
+        if (request.method === "PATCH") {
+          return updateDocument(request, env);
+        }
+      }
+
+      if (url.pathname === "/v1/document-categories") {
+        if (request.method === "POST") {
+          return createCategory(request, env);
+        }
+
+        if (request.method === "PATCH") {
+          return updateCategory(request, env);
+        }
+
+        if (request.method === "DELETE") {
+          return deleteCategory(request, env);
+        }
+      }
+
+      if (url.pathname === "/v1/document-responses") {
+        if (request.method === "GET") {
+          return listResponses(request, env);
+        }
+
+        if (request.method === "POST") {
+          return createResponse(request, env);
+        }
+      }
+
+      if (request.method === "POST" && url.pathname === "/v1/document-responses/archive") {
+        return archiveResponses(request, env);
+      }
+
+      if (request.method === "POST" && url.pathname === "/v1/document-responses/handled") {
+        return handleResponse(request, env);
       }
 
       if (request.method === "POST" && url.pathname === "/v1/auth-throttle/check") {

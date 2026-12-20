@@ -6,6 +6,7 @@ import {
   CalendarRange,
   ChevronDown,
   ExternalLink,
+  FileText,
   FolderOpen,
   ImageIcon,
   LayoutDashboard,
@@ -25,6 +26,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import NotificationBell from "@/components/dashboard/NotificationBell";
+import { DocumentsBadge } from "@/components/documents/DocumentsBadge";
 import { ToastViewport } from "@/components/ui/ToastViewport";
 
 import {
@@ -71,6 +73,10 @@ function NavigationIcon({ iconKey }: { iconKey: DashboardIconKey }) {
 
   if (iconKey === "images" || iconKey === "siteGallery") {
     return <ImageIcon size={18} />;
+  }
+
+  if (iconKey === "documents") {
+    return <FileText size={18} />;
   }
 
   if (iconKey === "settings") {
@@ -227,6 +233,8 @@ export function DashboardShell({ children, links, user }: DashboardShellProps) {
         </span>
 
         <span className="min-w-0 flex-1 truncate">{link.label}</span>
+
+        {link.iconKey === "documents" && <DocumentsBadge active={active} />}
       </Link>
     );
   }
