@@ -71,6 +71,7 @@ type CalendarEvent = {
   location: string | null;
   notes: string | null;
   colorOverride: string | null;
+  isPublic?: boolean;
   seriesId: string | null;
   originalStartAt: string | null;
   isRecurring: boolean;
@@ -90,6 +91,7 @@ type DisplayEvent = {
     location: string | null;
     notes: string | null;
     colorOverride: string | null;
+    isPublic: boolean;
     seriesId: string | null;
     originalStartAt: string | null;
     isRecurring: boolean;
@@ -106,6 +108,7 @@ type CalendarForm = {
   location: string;
   notes: string;
   colorOverride: string | null;
+  isPublic: boolean;
 
   repeat: RepeatType;
   repeatEnd: RepeatEnd;
@@ -128,6 +131,7 @@ type EventPayload = {
   location: string | null;
   notes: string | null;
   colorOverride: string | null;
+  isPublic: boolean;
 };
 
 type ScopeMetadata = {
@@ -201,6 +205,7 @@ const emptyForm: CalendarForm = {
   location: "",
   notes: "",
   colorOverride: null,
+  isPublic: false,
   repeat: "none",
   repeatEnd: "never",
   repeatUntil: "",
@@ -575,6 +580,8 @@ export function CalendarClient({
 
                 colorOverride: item.colorOverride ?? null,
 
+                isPublic: Boolean(item.isPublic),
+
                 seriesId:
                   item.seriesId,
 
@@ -773,6 +780,8 @@ export function CalendarClient({
         typeof event.extendedProps.colorOverride === "string"
           ? event.extendedProps.colorOverride
           : null,
+
+      isPublic: Boolean(event.extendedProps.isPublic),
     };
 
     const nextSelected:
@@ -927,6 +936,11 @@ export function CalendarClient({
         null,
 
       colorOverride: form.colorOverride,
+
+      isPublic:
+        form.repeat === "none" &&
+        !selected?.isRecurring &&
+        form.isPublic,
     };
   }
 
@@ -1768,6 +1782,8 @@ export function CalendarClient({
                   typeof info.event.extendedProps.colorOverride === "string"
                     ? info.event.extendedProps.colorOverride
                     : null,
+
+                isPublic: Boolean(info.event.extendedProps.isPublic),
               };
 
               const seriesId =
@@ -2018,6 +2034,27 @@ export function CalendarClient({
                       </button>
                     </div>
                   </div>
+
+                  {form.repeat === "none" && !selected?.isRecurring && (
+                    <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] p-4">
+                      <input
+                        type="checkbox"
+                        checked={form.isPublic}
+                        onChange={(event) =>
+                          setForm((current) => ({ ...current, isPublic: event.target.checked }))
+                        }
+                        className="mt-1 h-4 w-4 accent-[#0f172a]"
+                      />
+                      <span>
+                        <span className="block text-sm font-bold text-[#0f172a]">
+                          Afficher sur le site public
+                        </span>
+                        <span className="block text-sm text-[#64748b]">
+                          Le titre, la date, le lieu et les notes apparaîtront dans « Prochaines dates » sur la page Activités.
+                        </span>
+                      </span>
+                    </label>
+                  )}
 
                   <div>
                     <label

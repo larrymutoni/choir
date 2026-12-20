@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { requirePermission } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { contactToContentItems } from "@/lib/contact";
 import { updateSiteContent } from "@/server/content/repository";
 
 const personSchema = z.object({
@@ -19,25 +19,19 @@ const contentItemSchema = z.object({
 
 const schema = z.object({
   content_items: z.array(contentItemSchema).default([]),
-
   email: z.string().email().or(z.literal("")),
   admin_address: z.string(),
   rehearsal_address: z.string(),
   accessibility_note: z.string(),
   show_map: z.boolean(),
   map_query: z.string(),
-
   contact_people: z.array(personSchema),
 });
 
-export async function PUT(
-  request: Request,
-) {
+export async function PUT(request: Request) {
   await requirePermission("content");
 
-  const parsed = schema.safeParse(
-    await request.json(),
-  );
+  const parsed = schema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
     return NextResponse.json(
@@ -46,116 +40,21 @@ export async function PUT(
     );
   }
 
-  const {
-    content_items,
-    contact_people,
-    ...settings
-  } = parsed.data;
+  const { content_items, ...contact } = parsed.data;
 
-  const supabase =
-    createAdminClient();
+  try {
+    await updateSiteContent([
+      ...content_items,
+      ...contactToContentItems(contact),
+    ]);
 
-  const {
-    data: existing,
-    error: findError,
-  } = await supabase
-    .from("contact_settings")
-    .select("id")
-    .limit(1)
-    .maybeSingle();
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Contact update failed:", error);
 
-  if (findError) {
     return NextResponse.json(
-      { message: findError.message },
+      { message: "Impossible d’enregistrer les informations de contact." },
       { status: 500 },
     );
   }
-
-  if (existing?.id) {
-    const { error } =
-      await supabase
-        .from("contact_settings")
-        .update(settings)
-        .eq("id", existing.id);
-
-    if (error) {
-      return NextResponse.json(
-        { message: error.message },
-        { status: 500 },
-      );
-    }
-  } else {
-    const { error } =
-      await supabase
-        .from("contact_settings")
-        .insert(settings);
-
-    if (error) {
-      return NextResponse.json(
-        { message: error.message },
-        { status: 500 },
-      );
-    }
-  }
-
-  const { error: deleteError } =
-    await supabase
-      .from("contact_people")
-      .delete()
-      .not("id", "is", null);
-
-  if (deleteError) {
-    return NextResponse.json(
-      { message: deleteError.message },
-      { status: 500 },
-    );
-  }
-
-  const people =
-    contact_people
-      .filter(
-        (person) =>
-          person.name.length > 0,
-      )
-      .map(
-        (person, index) => ({
-          name: person.name,
-          role_label:
-            person.role_label ||
-            null,
-          phone:
-            person.phone ||
-            null,
-          position:
-            index + 1,
-          is_visible:
-            person.is_visible,
-          updated_at:
-            new Date().toISOString(),
-        }),
-      );
-
-  if (people.length > 0) {
-    const { error } =
-      await supabase
-        .from("contact_people")
-        .insert(people);
-
-    if (error) {
-      return NextResponse.json(
-        { message: error.message },
-        { status: 500 },
-      );
-    }
-  }
-
-  if (content_items.length > 0) {
-    await updateSiteContent(
-      content_items,
-    );
-  }
-
-  return NextResponse.json({
-    ok: true,
-  });
 }

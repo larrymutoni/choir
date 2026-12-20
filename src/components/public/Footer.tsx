@@ -1,20 +1,17 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { PUBLIC_NAV_ITEMS } from "@/lib/constants";
-import { createClient } from "@/lib/supabase/server";
+import { contentArrayToMap } from "@/lib/content";
+import { readContact } from "@/lib/contact";
+import { listSiteContent } from "@/server/content/repository";
 
 export async function Footer() {
-  const supabase = await createClient();
+  const contact = readContact(contentArrayToMap(await listSiteContent()));
 
-  const { data } = await supabase
-    .from("contact_settings")
-    .select("email, phone, address")
-    .limit(1)
-    .single();
-
-  const email = data?.email || "contact@chorale-soleil.fr";
-  const address = data?.address || "33 rue Bossuet, 69006 Lyon";
-  const phone = data?.phone || "";
+  const email = contact.email || "rayondesoleillyon6@gmail.com";
+  const address = contact.rehearsal_address || "37 rue Bossuet, 69006 Lyon";
+  const phone =
+    contact.contact_people.find((person) => person.is_visible && person.phone)?.phone ?? "";
 
   return (
     <footer className="mt-14 bg-[#1f1f1a] text-white">

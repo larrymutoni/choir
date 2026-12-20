@@ -3,31 +3,12 @@ import { Button } from "@/components/ui/Button";
 import { Navbar } from "@/components/public/Navbar";
 import { Footer } from "@/components/public/Footer";
 import { Reveal } from "@/components/ui/Reveal";
-import { createClient } from "@/lib/supabase/server";
 import { contentArrayToMap } from "@/lib/content";
-import { getSupabaseImageUrl } from "@/lib/images";
+import { siteImage } from "@/lib/images";
 import { listSiteContent } from "@/server/content/repository";
 
 export default async function HomePage() {
-  const supabase = await createClient();
-
-  const [siteContent, { data: siteImages }] = await Promise.all([
-    listSiteContent(),
-    supabase.from("site_images").select("key, path, alt_text, updated_at"),
-  ]);
-
-  const content = contentArrayToMap(siteContent);
-
-  const imageMap = (siteImages ?? []).reduce<
-    Record<string, { path: string; alt_text: string; updated_at: string }>
-  >((acc, image) => {
-    acc[image.key] = {
-      path: image.path,
-      alt_text: image.alt_text,
-      updated_at: image.updated_at,
-    };
-    return acc;
-  }, {});
+  const content = contentArrayToMap(await listSiteContent());
 
   const heroTitle =
     content.home_hero_title || "Chanter ensemble, faire rayonner nos voix.";
@@ -72,10 +53,10 @@ export default async function HomePage() {
     content.home_spirit_repertoire_text ||
     "Un répertoire vivant";
 
-  const homeHeroImage = imageMap.home_hero;
+  const homeHeroImage = siteImage(content, "home_hero");
 
   const homeHeroImageUrl = homeHeroImage
-    ? getSupabaseImageUrl(homeHeroImage.path, homeHeroImage.updated_at)
+    ? homeHeroImage.url
     : "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1600&auto=format&fit=crop";
 
   return (
@@ -107,7 +88,7 @@ export default async function HomePage() {
                 <div className="relative hero-photo-frame overflow-hidden border-[10px] border-white bg-[#d8bf7a] shadow-2xl shadow-black/10">
                   <img
                     src={homeHeroImageUrl}
-                    alt={homeHeroImage?.alt_text || "Chorale en concert"}
+                    alt={homeHeroImage?.alt || "Chorale en concert"}
                     className="h-[560px] w-full object-cover object-center sm:h-[620px] lg:h-[680px]"
                   />
                 </div>

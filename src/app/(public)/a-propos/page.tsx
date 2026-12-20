@@ -3,19 +3,11 @@ import { Footer } from "@/components/public/Footer";
 import { Navbar } from "@/components/public/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
 import { contentArrayToMap } from "@/lib/content";
-import { getSupabaseImageUrl } from "@/lib/images";
-import { createClient } from "@/lib/supabase/server";
+import { siteImage } from "@/lib/images";
 import { listSiteContent } from "@/server/content/repository";
 
 export default async function AboutPage() {
-  const supabase = await createClient();
-
-  const [siteContent, { data: siteImages }] = await Promise.all([
-    listSiteContent(),
-    supabase.from("site_images").select("key, path, alt_text, updated_at"),
-  ]);
-
-  const content = contentArrayToMap(siteContent);
+  const content = contentArrayToMap(await listSiteContent());
 
   const values = [
     {
@@ -56,27 +48,15 @@ export default async function AboutPage() {
     },
   ];
 
-  const imageMap = (siteImages ?? []).reduce<
-    Record<string, { path: string; alt_text: string; updated_at: string }>
-  >((acc, image) => {
-    acc[image.key] = {
-      path: image.path,
-      alt_text: image.alt_text,
-      updated_at: image.updated_at,
-    };
-
-    return acc;
-  }, {});
-
-  const aboutImage = imageMap.about_main;
-  const directorImage = imageMap.choir_director;
+  const aboutImage = siteImage(content, "about_main");
+  const directorImage = siteImage(content, "choir_director");
 
   const aboutImageUrl = aboutImage
-    ? getSupabaseImageUrl(aboutImage.path, aboutImage.updated_at)
+    ? aboutImage.url
     : "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1200&auto=format&fit=crop";
 
   const directorImageUrl = directorImage
-    ? getSupabaseImageUrl(directorImage.path, directorImage.updated_at)
+    ? directorImage.url
     : "";
 
   const pageTitle =
@@ -127,7 +107,7 @@ export default async function AboutPage() {
               <div className="overflow-hidden rounded-[2.2rem] border border-[#e6e1d6] bg-white p-3 shadow-sm">
                 <img
                   src={aboutImageUrl}
-                  alt={aboutImage?.alt_text || "Membres de la chorale"}
+                  alt={aboutImage?.alt || "Membres de la chorale"}
                   className="h-[420px] w-full rounded-[1.8rem] object-cover"
                 />
               </div>
@@ -188,7 +168,7 @@ export default async function AboutPage() {
                     <img
                       src={directorImageUrl}
                       alt={
-                        directorImage?.alt_text || "Chef de chœur de la chorale"
+                        directorImage?.alt || "Chef de chœur de la chorale"
                       }
                       className="h-full min-h-[320px] w-full object-cover"
                     />

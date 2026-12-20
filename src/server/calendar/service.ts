@@ -26,6 +26,7 @@ export type CalendarMutationInput = {
   location: string | null;
   notes: string | null;
   colorOverride?: string | null;
+  isPublic?: boolean;
 };
 
 export type CalendarOccurrence = CalendarMutationInput & {
@@ -61,6 +62,7 @@ function normaliseInput(input: CalendarMutationInput): CalendarMutationInput {
     location: input.location?.trim() || null,
     notes: input.notes?.trim() || null,
     colorOverride: input.colorOverride,
+    isPublic: input.isPublic,
   };
 }
 
@@ -280,6 +282,7 @@ export async function listCalendarOccurrences(
     location: event.location,
     notes: event.notes,
     colorOverride: event.colorOverride,
+    isPublic: event.isPublic,
     seriesId: null,
     originalStartAt: null,
     isRecurring: false,
@@ -441,6 +444,7 @@ export async function createCalendarItem(
 
   return createCalendarEvent({
     ...event,
+    isPublic: false,
     eventKind: "series",
     recurrenceType: recurrence.type,
     recurrenceUntil: recurrence.until ?? null,

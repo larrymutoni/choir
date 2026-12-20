@@ -1,34 +1,23 @@
-import { SUPABASE_IMAGE_BUCKET } from "@/lib/constants";
+import "server-only";
 
-type SiteImageRow = {
-  key: string;
-  path: string;
-  alt_text: string;
-  updated_at: string;
+export type SiteImage = {
+  url: string;
+  alt: string;
 };
 
-export function buildImageMap(
-  images: SiteImageRow[] | null,
-): Record<string, SiteImageRow> {
-  return (images ?? []).reduce<Record<string, SiteImageRow>>((acc, image) => {
-    acc[image.key] = image;
-    return acc;
-  }, {});
-}
+export function siteImage(
+  content: Record<string, string>,
+  key: string,
+): SiteImage | null {
+  const version = content[`image_${key}_version`];
+  const baseUrl = process.env.DB_PROXY_URL?.replace(/\/$/, "");
 
-export function getSupabaseImageUrl(
-  path: string | null | undefined,
-  version?: string | null,
-) {
-  if (!path) return "";
+  if (!version || !baseUrl) {
+    return null;
+  }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-
-  if (!supabaseUrl) return "";
-
-  const baseUrl = `${supabaseUrl}/storage/v1/object/public/${SUPABASE_IMAGE_BUCKET}/${path}`;
-
-  if (!version) return baseUrl;
-
-  return `${baseUrl}?v=${encodeURIComponent(version)}`;
+  return {
+    url: `${baseUrl}/public/site/${key}?v=${encodeURIComponent(version)}`,
+    alt: content[`image_${key}_alt`] ?? "",
+  };
 }

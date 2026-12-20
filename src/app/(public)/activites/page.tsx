@@ -3,49 +3,32 @@ import { Footer } from "@/components/public/Footer";
 import { Navbar } from "@/components/public/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
 import { contentArrayToMap } from "@/lib/content";
-import { getSupabaseImageUrl } from "@/lib/images";
-import { createClient } from "@/lib/supabase/server";
+import { siteImage } from "@/lib/images";
+import { listPublicCalendarEvents, type PublicCalendarEvent } from "@/server/calendar/repository";
 import { listSiteContent } from "@/server/content/repository";
 
-function formatDate(date: string) {
+function formatDate(event: PublicCalendarEvent) {
   return new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(new Date(date));
+    ...(event.allDay ? {} : { hour: "2-digit", minute: "2-digit" }),
+    timeZone: "Europe/Paris",
+  }).format(new Date(event.startAt));
 }
 
 export default async function ActivitiesPage() {
-  const supabase = await createClient();
-
-  const [siteContent, { data: siteImages }, { data: events }] =
-    await Promise.all([
-      listSiteContent(),
-      supabase.from("site_images").select("key, path, alt_text, updated_at"),
-      supabase
-        .from("events")
-        .select("id, title, description, event_date, location")
-        .eq("is_visible", true)
-        .order("event_date", { ascending: true }),
-    ]);
+  const [siteContent, events] = await Promise.all([
+    listSiteContent(),
+    listPublicCalendarEvents(6),
+  ]);
 
   const content = contentArrayToMap(siteContent);
 
-  const imageMap = (siteImages ?? []).reduce<
-    Record<string, { path: string; alt_text: string; updated_at: string }>
-  >((acc, image) => {
-    acc[image.key] = {
-      path: image.path,
-      alt_text: image.alt_text,
-      updated_at: image.updated_at,
-    };
-    return acc;
-  }, {});
-
-  const activitiesImage = imageMap.activities_main;
+  const activitiesImage = siteImage(content, "activities_main");
 
   const activitiesImageUrl = activitiesImage
-    ? getSupabaseImageUrl(activitiesImage.path, activitiesImage.updated_at)
+    ? activitiesImage.url
     : "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1200&auto=format&fit=crop";
 
   const activitiesIntro =
@@ -109,7 +92,7 @@ export default async function ActivitiesPage() {
               <div className="overflow-hidden rounded-[2.4rem] border border-[#e6e1d6] bg-white p-3 shadow-sm">
                 <img
                   src={activitiesImageUrl}
-                  alt={activitiesImage?.alt_text || "Activités de la chorale"}
+                  alt={activitiesImage?.alt || "Activités de la chorale"}
                   className="h-[430px] w-full rounded-[2rem] object-cover"
                 />
               </div>
@@ -153,19 +136,19 @@ export default async function ActivitiesPage() {
             </Reveal>
 
             <div className="grid gap-4">
-              {(events ?? []).length === 0 && (
+              {events.length === 0 && (
                 <div className="rounded-[2rem] border border-[#e6e1d6] bg-white p-7 text-[#6d6b63] shadow-sm">
                   Aucun événement public pour le moment.
                 </div>
               )}
 
-              {(events ?? []).map((event, index) => (
+              {events.map((event, index) => (
                 <Reveal key={event.id} delay={index * 0.04}>
                   <article className="grid gap-5 rounded-[2rem] border border-[#e6e1d6] bg-white p-5 shadow-sm md:grid-cols-[180px_1fr] md:items-center">
                     <div className="rounded-2xl bg-[#f3f0e8] p-5">
                       <CalendarDays size={24} className="text-[#687a5e]" />
                       <p className="mt-4 text-sm font-bold text-[#1f1f1a]">
-                        {formatDate(event.event_date)}
+                        {formatDate(event)}
                       </p>
                     </div>
 
@@ -181,9 +164,9 @@ export default async function ActivitiesPage() {
                         </p>
                       )}
 
-                      {event.description && (
-                        <p className="mt-4 leading-7 text-[#6d6b63]">
-                          {event.description}
+                      {event.notes && (
+                        <p className="mt-4 whitespace-pre-line leading-7 text-[#6d6b63]">
+                          {event.notes}
                         </p>
                       )}
                     </div>

@@ -15,8 +15,6 @@
   },
   "dependencies": {
     "@fullcalendar/react": "7.1.0",
-    "@supabase/ssr": "^0.10.3",
-    "@supabase/supabase-js": "^2.105.4",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "exceljs-hardened": "^5.0.0",

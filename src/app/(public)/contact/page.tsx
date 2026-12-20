@@ -4,61 +4,18 @@ import { Navbar } from "@/components/public/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
 import { ContactForm } from "@/components/public/ContactForm";
 import { contentArrayToMap } from "@/lib/content";
-import { getSupabaseImageUrl } from "@/lib/images";
-import { createClient } from "@/lib/supabase/server";
+import { readContact } from "@/lib/contact";
+import { siteImage } from "@/lib/images";
 import { listSiteContent } from "@/server/content/repository";
 
-type ContactPerson = {
-  id: string;
-  name: string;
-  role_label: string | null;
-  phone: string | null;
-  position: number;
-  is_visible: boolean;
-};
-
 export default async function ContactPage() {
-  const supabase = await createClient();
+  const content = contentArrayToMap(await listSiteContent());
+  const contactSettings = readContact(content);
 
-  const [
-    siteContent,
-    { data: siteImages },
-    { data: contactSettings },
-    { data: contactPeople },
-  ] = await Promise.all([
-    listSiteContent(),
-    supabase.from("site_images").select("key, path, alt_text, updated_at"),
-    supabase
-      .from("contact_settings")
-      .select(
-        "email, admin_address, rehearsal_address, accessibility_note, show_map, map_query",
-      )
-      .limit(1)
-      .single(),
-    supabase
-      .from("contact_people")
-      .select("id, name, role_label, phone, position, is_visible")
-      .eq("is_visible", true)
-      .order("position", { ascending: true }),
-  ]);
-
-  const content = contentArrayToMap(siteContent);
-
-  const imageMap = (siteImages ?? []).reduce<
-    Record<string, { path: string; alt_text: string; updated_at: string }>
-  >((acc, image) => {
-    acc[image.key] = {
-      path: image.path,
-      alt_text: image.alt_text,
-      updated_at: image.updated_at,
-    };
-    return acc;
-  }, {});
-
-  const contactImage = imageMap.contact_banner;
+  const contactImage = siteImage(content, "contact_banner");
 
   const contactImageUrl = contactImage
-    ? getSupabaseImageUrl(contactImage.path, contactImage.updated_at)
+    ? contactImage.url
     : "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1200&auto=format&fit=crop";
 
   const contactTitle =
@@ -69,26 +26,26 @@ export default async function ContactPage() {
     content.contact_intro ||
     "Pour une inscription, une question ou une demande d’information, contactez la chorale.";
 
-  const email = contactSettings?.email || "rayondesoleillyon6@gmail.com";
+  const email = contactSettings.email || "rayondesoleillyon6@gmail.com";
 
   const adminAddress =
-    contactSettings?.admin_address ||
+    contactSettings.admin_address ||
     "Ensemble Vocal Rayon de Soleil Lyon 6, 33 rue Bossuet, 69006 Lyon";
 
   const rehearsalAddress =
-    contactSettings?.rehearsal_address || "37 rue Bossuet, 69006 Lyon";
+    contactSettings.rehearsal_address || "37 rue Bossuet, 69006 Lyon";
 
   const accessibility =
-    contactSettings?.accessibility_note ||
+    contactSettings.accessibility_note ||
     "Salle au sous-sol avec ascenseur pour les personnes à mobilité réduite.";
 
-  const showMap = contactSettings?.show_map ?? true;
+  const showMap = contactSettings.show_map;
 
   const mapQuery = encodeURIComponent(
-    contactSettings?.map_query || rehearsalAddress,
+    contactSettings.map_query || rehearsalAddress,
   );
 
-  const people = (contactPeople ?? []) as ContactPerson[];
+  const people = contactSettings.contact_people.filter((person) => person.is_visible);
 
   return (
     <>
@@ -113,7 +70,7 @@ export default async function ContactPage() {
               <div className="overflow-hidden rounded-[2.4rem] border border-[#e6e1d6] bg-white p-3 shadow-sm">
                 <img
                   src={contactImageUrl}
-                  alt={contactImage?.alt_text || "Contact chorale"}
+                  alt={contactImage?.alt || "Contact chorale"}
                   className="h-[390px] w-full rounded-[2rem] object-cover"
                 />
               </div>
@@ -195,7 +152,7 @@ export default async function ContactPage() {
 
                     {people.map((person) => (
                       <article
-                        key={person.id}
+                        key={`${person.name}-${person.phone}`}
                         className="rounded-2xl bg-[#f7f5ef] p-4"
                       >
                         <div className="flex gap-4">

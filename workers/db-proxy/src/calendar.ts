@@ -12,6 +12,7 @@ type CalendarEventInput = {
   location?: string | null;
   notes?: string | null;
   colorOverride?: string | null;
+  isPublic?: boolean;
   eventKind?: EventKind;
   recurrenceType?: RecurrenceType | null;
   recurrenceUntil?: string | null;
@@ -35,6 +36,7 @@ const EVENT_COLUMNS = `
   location,
   notes,
   color_override,
+  is_public,
   series_id,
   created_by_user_id,
   created_at,
@@ -123,6 +125,28 @@ export async function listCalendarEvents(request: Request, env: Env) {
   });
 }
 
+export async function listPublicCalendarEvents(request: Request, env: Env) {
+  const url = new URL(request.url);
+  const from = url.searchParams.get("from") ?? new Date().toISOString();
+  const limit = Math.min(Number(url.searchParams.get("limit")) || 6, 20);
+
+  const result = await env.DB.prepare(
+    `
+      SELECT id, title, start_at, end_at, all_day, location, notes
+      FROM calendar_events
+      WHERE event_kind = 'single'
+        AND is_public = 1
+        AND COALESCE(end_at, start_at) >= ?
+      ORDER BY start_at ASC
+      LIMIT ?
+    `,
+  )
+    .bind(from, limit)
+    .all();
+
+  return json({ events: result.results ?? [] });
+}
+
 export async function getCalendarEvent(request: Request, env: Env) {
   const body = await readJson<{
     id: string;
@@ -175,6 +199,7 @@ export async function createCalendarEvent(request: Request, env: Env) {
         location,
         notes,
         color_override,
+        is_public,
         series_id,
         created_by_user_id,
         created_at,
@@ -183,7 +208,7 @@ export async function createCalendarEvent(request: Request, env: Env) {
         recurrence_type,
         recurrence_until
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
   )
     .bind(
@@ -195,6 +220,7 @@ export async function createCalendarEvent(request: Request, env: Env) {
       body.location?.trim() || null,
       body.notes?.trim() || null,
       body.colorOverride ?? null,
+      eventKind === "single" && body.isPublic ? 1 : 0,
       seriesId,
       body.createdByUserId,
       now,
@@ -232,6 +258,7 @@ export async function updateCalendarEvent(request: Request, env: Env) {
         location = ?,
         notes = ?,
         color_override = CASE WHEN ? = 1 THEN ? ELSE color_override END,
+        is_public = CASE WHEN ? = 1 AND event_kind = 'single' THEN ? ELSE is_public END,
         recurrence_type = ?,
         recurrence_until = ?,
         updated_at = ?
@@ -246,6 +273,8 @@ export async function updateCalendarEvent(request: Request, env: Env) {
     body.notes?.trim() || null,
     body.colorOverride === undefined ? 0 : 1,
     body.colorOverride ?? null,
+    body.isPublic === undefined ? 0 : 1,
+    body.isPublic ? 1 : 0,
     body.recurrenceType ?? null,
     body.recurrenceUntil ?? null,
     new Date().toISOString(),

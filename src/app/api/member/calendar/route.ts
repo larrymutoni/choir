@@ -25,6 +25,8 @@ const eventSchema = z.object({
   notes: z.string().trim().max(5000).nullable(),
 
   colorOverride: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
+
+  isPublic: z.boolean().optional(),
 });
 
 const scopeSchema = z.enum(["single", "following", "series"]);
