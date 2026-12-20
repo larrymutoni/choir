@@ -15,10 +15,7 @@ function canManage(
     typeof hasRolePermission
   >[0],
 ) {
-  return hasRolePermission(
-    session,
-    "resources",
-  );
+  return hasRolePermission(session, "resources") || hasRolePermission(session, "documents");
 }
 
 export async function GET(

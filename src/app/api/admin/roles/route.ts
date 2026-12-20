@@ -22,6 +22,7 @@ const permissions =
     calendar: z.boolean(),
     resources: z.boolean(),
     content: z.boolean(),
+    documents: z.boolean().default(false),
     images: z.boolean(),
     gallery: z.boolean(),
     settings: z.boolean(),

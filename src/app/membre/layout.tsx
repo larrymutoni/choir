@@ -1,4 +1,5 @@
 import { PersistentResourcePlayer } from "@/components/resources/PersistentResourcePlayer";
+import { DocumentsPrompt } from "@/components/documents/DocumentsPrompt";
 
 import {
   DashboardShell,
@@ -62,6 +63,7 @@ export default async function MemberLayout({
       }}
     >
       {children}
+      <DocumentsPrompt />
       </DashboardShell>
     </PersistentResourcePlayer>
   );

@@ -3,6 +3,7 @@ export type RolePermissionKey =
   | "calendar"
   | "resources"
   | "content"
+  | "documents"
   | "images"
   | "gallery"
   | "settings";
@@ -27,6 +28,7 @@ export const EMPTY_ROLE_PERMISSIONS: RolePermissions = {
   calendar: false,
   resources: false,
   content: false,
+  documents: false,
   images: false,
   gallery: false,
   settings: false,
@@ -37,6 +39,7 @@ export const SUPER_ADMIN_ROLE_PERMISSIONS: RolePermissions = {
   calendar: true,
   resources: true,
   content: true,
+  documents: true,
   images: true,
   gallery: true,
   settings: true,
@@ -64,6 +67,7 @@ export const PERMISSION_LABELS: Record<
   calendar: "Gérer le calendrier",
   resources: "Gérer le répertoire",
   content: "Gérer les pages du site",
+  documents: "Gérer les documents",
   images: "Images",
   gallery: "Gérer la galerie",
   settings: "Paramètres",
@@ -88,6 +92,7 @@ export function normalizeRolePermissions(
     calendar: raw.calendar === true,
     resources: raw.resources === true,
     content: raw.content === true,
+    documents: raw.documents === true,
     images: raw.images === true,
     gallery: raw.gallery === true,
     settings: raw.settings === true,
@@ -153,6 +158,7 @@ export function hasAnyManagementPermission(
     subject.permissions?.calendar === true ||
     subject.permissions?.resources === true ||
     subject.permissions?.content === true ||
+    subject.permissions?.documents === true ||
     subject.permissions?.gallery === true
   );
 }
