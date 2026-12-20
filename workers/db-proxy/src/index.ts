@@ -1,5 +1,9 @@
 import { Env, isAuthorized, json } from "./http";
 
+import { checkThrottle, clearThrottle, recordThrottle } from "./throttle";
+
+import { deletePublicFile, putPublicFile, servePublicFile } from "./public-files";
+
 import {
   deleteUserAvatar,
   serveUserAvatar,
@@ -56,6 +60,7 @@ import {
   deleteCalendarEvent,
   getCalendarEvent,
   listCalendarEvents,
+  listPublicCalendarEvents,
   splitCalendarSeries,
   truncateCalendarSeries,
   updateCalendarEvent,
@@ -123,6 +128,12 @@ export default {
 
       if (publicResourceResponse) {
         return publicResourceResponse;
+      }
+
+      const publicFileResponse = await servePublicFile(request, env);
+
+      if (publicFileResponse) {
+        return publicFileResponse;
       }
 
       const publicGalleryResponse =
@@ -313,6 +324,10 @@ export default {
       /*
        * CALENDAR
        */
+
+      if (request.method === "GET" && url.pathname === "/v1/calendar-events/public") {
+        return listPublicCalendarEvents(request, env);
+      }
 
       if (request.method === "GET" && url.pathname === "/v1/calendar-events") {
         return listCalendarEvents(request, env);
@@ -539,6 +554,30 @@ export default {
       /*
        * ACCOUNT SECURITY / 2FA
        */
+
+      if (url.pathname.startsWith("/v1/public-files/")) {
+        const key = decodeURIComponent(url.pathname.slice("/v1/public-files/".length));
+
+        if (request.method === "PUT") {
+          return putPublicFile(request, env, key);
+        }
+
+        if (request.method === "DELETE") {
+          return deletePublicFile(env, key);
+        }
+      }
+
+      if (request.method === "POST" && url.pathname === "/v1/auth-throttle/check") {
+        return checkThrottle(request, env);
+      }
+
+      if (request.method === "POST" && url.pathname === "/v1/auth-throttle/record") {
+        return recordThrottle(request, env);
+      }
+
+      if (request.method === "POST" && url.pathname === "/v1/auth-throttle/clear") {
+        return clearThrottle(request, env);
+      }
 
       if (request.method === "GET" && url.pathname === "/v1/security") {
         return getSecurityState(request, env);

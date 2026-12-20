@@ -49,8 +49,10 @@ select {
   font: inherit;
 }
 
-a {
-  text-decoration: none;
+@layer base {
+  a {
+    text-decoration: none;
+  }
 }
 
 img {

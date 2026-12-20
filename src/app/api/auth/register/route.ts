@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { message: "Invalid registration data." },
+      { message: "Informations d’inscription invalides." },
       { status: 400 },
     );
   }
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
     if (!result.ok && result.reason === "already_exists") {
       return NextResponse.json(
-        { message: "An account already exists with this email." },
+        { message: "Un compte existe déjà avec cette adresse email." },
         { status: 409 },
       );
     }
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     console.error("Registration failed:", error);
 
     return NextResponse.json(
-      { message: "Unable to create account." },
+      { message: "Impossible de créer le compte." },
       { status: 500 },
     );
   }

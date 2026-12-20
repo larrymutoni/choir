@@ -45,7 +45,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json(
         {
           message:
-            "Authentication required.",
+            "Connexion requise.",
         },
         { status: 401 },
       );

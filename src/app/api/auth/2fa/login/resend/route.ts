@@ -5,6 +5,11 @@ import {
   resendTwoFactorChallenge,
 } from "@/server/auth/two-factor";
 
+import {
+  TooManyAttemptsError,
+  tooManyAttemptsMessage,
+} from "@/server/auth/throttle";
+
 const schema = z.object({
   challengeId: z.string().uuid(),
 });
@@ -47,6 +52,13 @@ export async function POST(request: Request) {
         challenge.expiresInMinutes,
     });
   } catch (error) {
+    if (error instanceof TooManyAttemptsError) {
+      return NextResponse.json(
+        { message: tooManyAttemptsMessage(error.retryAfterSeconds) },
+        { status: 429 },
+      );
+    }
+
     console.error(
       "2FA resend failed:",
       error,

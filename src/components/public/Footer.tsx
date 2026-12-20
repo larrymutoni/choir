@@ -1,20 +1,17 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { PUBLIC_NAV_ITEMS } from "@/lib/constants";
-import { createClient } from "@/lib/supabase/server";
+import { contentArrayToMap } from "@/lib/content";
+import { readContact } from "@/lib/contact";
+import { listSiteContent } from "@/server/content/repository";
 
 export async function Footer() {
-  const supabase = await createClient();
+  const contact = readContact(contentArrayToMap(await listSiteContent()));
 
-  const { data } = await supabase
-    .from("contact_settings")
-    .select("email, phone, address")
-    .limit(1)
-    .single();
-
-  const email = data?.email || "contact@chorale-soleil.fr";
-  const address = data?.address || "33 rue Bossuet, 69006 Lyon";
-  const phone = data?.phone || "";
+  const email = contact.email || "rayondesoleillyon6@gmail.com";
+  const address = contact.rehearsal_address || "37 rue Bossuet, 69006 Lyon";
+  const phone =
+    contact.contact_people.find((person) => person.is_visible && person.phone)?.phone ?? "";
 
   return (
     <footer className="mt-14 bg-[#1f1f1a] text-white">
@@ -82,7 +79,15 @@ export async function Footer() {
 
       <div className="border-t border-white/10">
         <div className="page-shell flex flex-col gap-3 py-4 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Chorale Rayon de Soleil Lyon 6.</p>
+          <p>
+            © 2026 Chorale Rayon de Soleil Lyon 6.{" "}
+            <Link
+              href="/vie-privee"
+              className="font-semibold text-[#d8bf7a] underline decoration-[#d8bf7a]/40 underline-offset-4 transition hover:decoration-[#d8bf7a]"
+            >
+              Vie privée
+            </Link>
+          </p>
 
           <a
             href="mailto:larrycarnot@gmail.com"

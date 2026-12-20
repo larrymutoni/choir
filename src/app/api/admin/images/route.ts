@@ -1,48 +1,54 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import {
-  IMAGE_SLOTS,
-  SUPABASE_IMAGE_BUCKET,
-} from "@/lib/constants";
-
 import { requirePermission } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { IMAGE_SLOTS } from "@/lib/constants";
+import { dbRequest } from "@/server/db/client";
+import { updateSiteContent } from "@/server/content/repository";
 
 const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
 
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-
-const imageDataSchema = z.object({
+const keySchema = z.object({
   key: z.string().min(1),
   alt_text: z.string().trim().max(300).optional().default(""),
 });
 
-function getSlot(key: string) {
-  return IMAGE_SLOTS.find(
-    (slot) => slot.key === key,
-  );
+function slotExists(key: string) {
+  return IMAGE_SLOTS.some((slot) => slot.key === key);
+}
+
+function workerUrl(key: string) {
+  const baseUrl = process.env.DB_PROXY_URL?.replace(/\/$/, "");
+
+  return `${baseUrl}/v1/public-files/site/${key}`;
+}
+
+async function sendToWorker(key: string, method: "PUT" | "DELETE", file?: File) {
+  const response = await fetch(workerUrl(key), {
+    method,
+    headers: {
+      Authorization: `Bearer ${process.env.DB_PROXY_SECRET}`,
+      ...(file ? { "Content-Type": file.type } : {}),
+    },
+    body: file ? await file.arrayBuffer() : undefined,
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Worker storage failed: ${response.status}`);
+  }
 }
 
 export async function POST(request: Request) {
   await requirePermission("images");
 
   const formData = await request.formData();
-
   const file = formData.get("file");
-  const key = formData.get("key");
-  const altText = formData.get("alt_text");
 
   if (!(file instanceof File) || file.size === 0) {
-    return NextResponse.json(
-      { message: "Choisissez une image." },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: "Choisissez une image." }, { status: 400 });
   }
 
   if (!ALLOWED_TYPES.has(file.type)) {
@@ -59,221 +65,83 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsed = imageDataSchema.safeParse({
-    key,
-    alt_text: altText,
+  const parsed = keySchema.safeParse({
+    key: formData.get("key"),
+    alt_text: formData.get("alt_text") ?? "",
   });
 
-  if (!parsed.success) {
-    return NextResponse.json(
-      { message: "Données invalides." },
-      { status: 400 },
-    );
-  }
-
-  const slot = getSlot(parsed.data.key);
-
-  if (!slot) {
+  if (!parsed.success || !slotExists(parsed.data.key)) {
     return NextResponse.json(
       { message: "Emplacement d’image introuvable." },
       { status: 404 },
     );
   }
 
-  const supabase = createAdminClient();
+  try {
+    await sendToWorker(parsed.data.key, "PUT", file);
 
-  const { error: uploadError } =
-    await supabase.storage
-      .from(SUPABASE_IMAGE_BUCKET)
-      .upload(slot.path, file, {
-        cacheControl: "60",
-        upsert: true,
-        contentType: file.type,
-      });
+    await updateSiteContent([
+      { key: `image_${parsed.data.key}_version`, value: new Date().toISOString() },
+      { key: `image_${parsed.data.key}_alt`, value: parsed.data.alt_text },
+    ]);
 
-  if (uploadError) {
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Image upload failed:", error);
+
     return NextResponse.json(
-      { message: uploadError.message },
+      { message: "Impossible d’enregistrer l’image." },
       { status: 500 },
     );
   }
-
-  const now = new Date().toISOString();
-
-  const {
-    data: existing,
-    error: existingError,
-  } = await supabase
-    .from("site_images")
-    .select("id")
-    .eq("key", slot.key)
-    .maybeSingle();
-
-  if (existingError) {
-    return NextResponse.json(
-      { message: existingError.message },
-      { status: 500 },
-    );
-  }
-
-  if (existing) {
-    const { error } = await supabase
-      .from("site_images")
-      .update({
-        label: slot.label,
-        path: slot.path,
-        alt_text: parsed.data.alt_text,
-        updated_at: now,
-      })
-      .eq("key", slot.key);
-
-    if (error) {
-      return NextResponse.json(
-        { message: error.message },
-        { status: 500 },
-      );
-    }
-  } else {
-    const { error } = await supabase
-      .from("site_images")
-      .insert({
-        key: slot.key,
-        label: slot.label,
-        path: slot.path,
-        alt_text: parsed.data.alt_text,
-        updated_at: now,
-      });
-
-    if (error) {
-      return NextResponse.json(
-        { message: error.message },
-        { status: 500 },
-      );
-    }
-  }
-
-  return NextResponse.json({
-    ok: true,
-    updated_at: now,
-  });
 }
 
 export async function PATCH(request: Request) {
   await requirePermission("images");
 
-  const body = await request.json();
+  const parsed = keySchema.safeParse(await request.json().catch(() => null));
 
-  const parsed = imageDataSchema.safeParse(body);
-
-  if (!parsed.success) {
-    return NextResponse.json(
-      { message: "Données invalides." },
-      { status: 400 },
-    );
-  }
-
-  const slot = getSlot(parsed.data.key);
-
-  if (!slot) {
+  if (!parsed.success || !slotExists(parsed.data.key)) {
     return NextResponse.json(
       { message: "Emplacement d’image introuvable." },
       { status: 404 },
     );
   }
 
-  const supabase = createAdminClient();
+  await updateSiteContent([
+    { key: `image_${parsed.data.key}_alt`, value: parsed.data.alt_text },
+  ]);
 
-  const { data: existing, error: findError } =
-    await supabase
-      .from("site_images")
-      .select("id")
-      .eq("key", slot.key)
-      .maybeSingle();
-
-  if (findError) {
-    return NextResponse.json(
-      { message: findError.message },
-      { status: 500 },
-    );
-  }
-
-  if (!existing) {
-    return NextResponse.json(
-      { message: "Aucune image à modifier." },
-      { status: 404 },
-    );
-  }
-
-  const now = new Date().toISOString();
-
-  const { error } = await supabase
-    .from("site_images")
-    .update({
-      alt_text: parsed.data.alt_text,
-      updated_at: now,
-    })
-    .eq("key", slot.key);
-
-  if (error) {
-    return NextResponse.json(
-      { message: error.message },
-      { status: 500 },
-    );
-  }
-
-  return NextResponse.json({
-    ok: true,
-    updated_at: now,
-  });
+  return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(request: Request) {
   await requirePermission("images");
 
-  const body = await request.json();
+  const parsed = keySchema.safeParse(await request.json().catch(() => null));
 
-  const parsed = z
-    .object({
-      key: z.string().min(1),
-    })
-    .safeParse(body);
-
-  if (!parsed.success) {
-    return NextResponse.json(
-      { message: "Données invalides." },
-      { status: 400 },
-    );
-  }
-
-  const slot = getSlot(parsed.data.key);
-
-  if (!slot) {
+  if (!parsed.success || !slotExists(parsed.data.key)) {
     return NextResponse.json(
       { message: "Emplacement d’image introuvable." },
       { status: 404 },
     );
   }
 
+  try {
+    await sendToWorker(parsed.data.key, "DELETE");
 
-  const supabase = createAdminClient();
+    await updateSiteContent([
+      { key: `image_${parsed.data.key}_version`, value: "" },
+      { key: `image_${parsed.data.key}_alt`, value: "" },
+    ]);
 
-  const { error: deleteError } = await supabase
-    .from("site_images")
-    .delete()
-    .eq("key", slot.key);
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Image delete failed:", error);
 
-  if (deleteError) {
     return NextResponse.json(
-      { message: deleteError.message },
+      { message: "Impossible de supprimer l’image." },
       { status: 500 },
     );
   }
-
-  await supabase.storage
-    .from(SUPABASE_IMAGE_BUCKET)
-    .remove([slot.path]);
-
-  return NextResponse.json({
-    ok: true,
-  });
 }

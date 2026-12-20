@@ -71,6 +71,7 @@ type CalendarEvent = {
   location: string | null;
   notes: string | null;
   colorOverride: string | null;
+  isPublic?: boolean;
   seriesId: string | null;
   originalStartAt: string | null;
   isRecurring: boolean;
@@ -90,6 +91,7 @@ type DisplayEvent = {
     location: string | null;
     notes: string | null;
     colorOverride: string | null;
+    isPublic: boolean;
     seriesId: string | null;
     originalStartAt: string | null;
     isRecurring: boolean;
@@ -106,6 +108,7 @@ type CalendarForm = {
   location: string;
   notes: string;
   colorOverride: string | null;
+  isPublic: boolean;
 
   repeat: RepeatType;
   repeatEnd: RepeatEnd;
@@ -128,6 +131,7 @@ type EventPayload = {
   location: string | null;
   notes: string | null;
   colorOverride: string | null;
+  isPublic: boolean;
 };
 
 type ScopeMetadata = {
@@ -201,6 +205,7 @@ const emptyForm: CalendarForm = {
   location: "",
   notes: "",
   colorOverride: null,
+  isPublic: false,
   repeat: "none",
   repeatEnd: "never",
   repeatUntil: "",
@@ -288,84 +293,6 @@ async function responseError(
   } catch {
     return "Une erreur est survenue.";
   }
-}
-
-function escapeIcsText(
-  value: string,
-) {
-  return value
-    .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
-    .replace(/,/g, "\\,")
-    .replace(/;/g, "\\;");
-}
-
-function formatIcsUtc(
-  value: string,
-) {
-  return new Date(value)
-    .toISOString()
-    .replace(/[-:]/g, "")
-    .replace(/\.\d{3}Z$/, "Z");
-}
-
-function formatIcsDate(
-  value: string,
-) {
-  const parts =
-    new Intl.DateTimeFormat(
-      "en-GB",
-      {
-        timeZone:
-          "Europe/Paris",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      },
-    ).formatToParts(
-      new Date(value),
-    );
-
-  const get =
-    (type: string) =>
-      parts.find(
-        (part) =>
-          part.type === type,
-      )?.value ?? "";
-
-  return `${get("year")}${get("month")}${get("day")}`;
-}
-
-function nextIcsDate(
-  value: string,
-) {
-  const year =
-    Number(value.slice(0, 4));
-
-  const month =
-    Number(value.slice(4, 6));
-
-  const day =
-    Number(value.slice(6, 8));
-
-  const date =
-    new Date(
-      Date.UTC(
-        year,
-        month - 1,
-        day + 1,
-      ),
-    );
-
-  return [
-    date.getUTCFullYear(),
-    String(
-      date.getUTCMonth() + 1,
-    ).padStart(2, "0"),
-    String(
-      date.getUTCDate(),
-    ).padStart(2, "0"),
-  ].join("");
 }
 
 export function CalendarClient({
@@ -653,6 +580,8 @@ export function CalendarClient({
 
                 colorOverride: item.colorOverride ?? null,
 
+                isPublic: Boolean(item.isPublic),
+
                 seriesId:
                   item.seriesId,
 
@@ -851,6 +780,8 @@ export function CalendarClient({
         typeof event.extendedProps.colorOverride === "string"
           ? event.extendedProps.colorOverride
           : null,
+
+      isPublic: Boolean(event.extendedProps.isPublic),
     };
 
     const nextSelected:
@@ -1005,6 +936,11 @@ export function CalendarClient({
         null,
 
       colorOverride: form.colorOverride,
+
+      isPublic:
+        form.repeat === "none" &&
+        !selected?.isRecurring &&
+        form.isPublic,
     };
   }
 
@@ -1533,166 +1469,9 @@ export function CalendarClient({
     }
   }
 
-  function exportCalendarView() {
-    if (
-      displayEvents.length === 0
-    ) {
-      showToast(
-        "Aucun événement à exporter",
-      );
-
-      return;
-    }
-
-    const stamp =
-      formatIcsUtc(
-        new Date().toISOString(),
-      );
-
-    const eventLines =
-      [...displayEvents]
-        .sort(
-          (left, right) =>
-            new Date(
-              left.start,
-            ).getTime() -
-            new Date(
-              right.start,
-            ).getTime(),
-        )
-        .flatMap(
-          (event) => {
-            const lines = [
-              "BEGIN:VEVENT",
-              `UID:${event.id}-${event.start.replace(/[^0-9A-Za-z]/g, "")}@rayon-de-soleil-lyon6`,
-              `DTSTAMP:${stamp}`,
-              `SUMMARY:${escapeIcsText(event.title)}`,
-            ];
-
-            if (
-              event.allDay
-            ) {
-              const start =
-                formatIcsDate(
-                  event.start,
-                );
-
-              const end =
-                event.end
-                  ? formatIcsDate(
-                      event.end,
-                    )
-                  : nextIcsDate(
-                      start,
-                    );
-
-              lines.push(
-                `DTSTART;VALUE=DATE:${start}`,
-                `DTEND;VALUE=DATE:${end}`,
-              );
-            } else {
-              lines.push(
-                `DTSTART:${formatIcsUtc(event.start)}`,
-              );
-
-              if (
-                event.end
-              ) {
-                lines.push(
-                  `DTEND:${formatIcsUtc(event.end)}`,
-                );
-              }
-            }
-
-            if (
-              event.extendedProps
-                .location
-            ) {
-              lines.push(
-                `LOCATION:${escapeIcsText(
-                  event.extendedProps
-                    .location,
-                )}`,
-              );
-            }
-
-            if (
-              event.extendedProps
-                .notes
-            ) {
-              lines.push(
-                `DESCRIPTION:${escapeIcsText(
-                  event.extendedProps
-                    .notes,
-                )}`,
-              );
-            }
-
-            lines.push(
-              "END:VEVENT",
-            );
-
-            return lines;
-          },
-        );
-
-    const content = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Chorale Rayon de Soleil Lyon 6//Calendrier//FR",
-      "CALSCALE:GREGORIAN",
-      "METHOD:PUBLISH",
-      "X-WR-CALNAME:Chorale Rayon de Soleil Lyon 6",
-      ...eventLines,
-      "END:VCALENDAR",
-      "",
-    ].join("\r\n");
-
-    const blob =
-      new Blob(
-        [content],
-        {
-          type:
-            "text/calendar;charset=utf-8",
-        },
-      );
-
-    const url =
-      URL.createObjectURL(
-        blob,
-      );
-
-    const link =
-      document.createElement(
-        "a",
-      );
-
-    link.href = url;
-
-    link.download =
-      "calendrier-rayon-de-soleil.ics";
-
-    document.body.appendChild(
-      link,
-    );
-
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(
-      url,
-    );
-
-    showToast(
-      "Calendrier exporté",
-    );
-  }
-
   async function exportCalendarExcel() {
-    if (!visibleRange || !displayEvents.length) return;
     try {
-      const params = new URLSearchParams({ start: visibleRange.start, end: visibleRange.end });
-      const response = await fetch(`/api/member/calendar/export?${params.toString()}`, { cache: "no-store" });
+      const response = await fetch("/api/member/calendar/export", { cache: "no-store" });
       if (!response.ok) throw new Error(await responseError(response));
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
@@ -1782,28 +1561,10 @@ export function CalendarClient({
         <div className="flex flex-wrap items-center justify-end gap-2 border-b border-[#e2e8f0] px-4 py-3 sm:px-5">
           <button
             type="button"
-            onClick={
-              exportCalendarView
-            }
-            disabled={
-              displayEvents.length ===
-              0
-            }
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Download
-              size={16}
-            />
-
-            Exporter la vue (.ics)
-          </button>
-          <button
-            type="button"
             onClick={() => void exportCalendarExcel()}
-            disabled={!displayEvents.length}
             className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Download size={16} /> Exporter la vue (.xlsx)
+            <Download size={16} /> Exporter le calendrier (.xlsx)
           </button>
 
           {canManage && (
@@ -2021,6 +1782,8 @@ export function CalendarClient({
                   typeof info.event.extendedProps.colorOverride === "string"
                     ? info.event.extendedProps.colorOverride
                     : null,
+
+                isPublic: Boolean(info.event.extendedProps.isPublic),
               };
 
               const seriesId =
@@ -2271,6 +2034,27 @@ export function CalendarClient({
                       </button>
                     </div>
                   </div>
+
+                  {form.repeat === "none" && !selected?.isRecurring && (
+                    <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] p-4">
+                      <input
+                        type="checkbox"
+                        checked={form.isPublic}
+                        onChange={(event) =>
+                          setForm((current) => ({ ...current, isPublic: event.target.checked }))
+                        }
+                        className="mt-1 h-4 w-4 accent-[#0f172a]"
+                      />
+                      <span>
+                        <span className="block text-sm font-bold text-[#0f172a]">
+                          Afficher sur le site public
+                        </span>
+                        <span className="block text-sm text-[#64748b]">
+                          Le titre, la date, le lieu et les notes apparaîtront dans « Prochaines dates » sur la page Activités.
+                        </span>
+                      </span>
+                    </label>
+                  )}
 
                   <div>
                     <label

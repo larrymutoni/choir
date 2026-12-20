@@ -25,6 +25,8 @@ const eventSchema = z.object({
   notes: z.string().trim().max(5000).nullable(),
 
   colorOverride: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
+
+  isPublic: z.boolean().optional(),
 });
 
 const scopeSchema = z.enum(["single", "following", "series"]);
@@ -58,7 +60,7 @@ export async function GET(request: Request) {
   if (!session) {
     return NextResponse.json(
       {
-        message: "Authentication required.",
+        message: "Connexion requise.",
       },
       {
         status: 401,
@@ -75,7 +77,7 @@ export async function GET(request: Request) {
   if (!start || !end) {
     return NextResponse.json(
       {
-        message: "Missing date range.",
+        message: "Période manquante.",
       },
       {
         status: 400,
@@ -100,7 +102,7 @@ export async function POST(request: Request) {
   if (!session) {
     return NextResponse.json(
       {
-        message: "Authentication required.",
+        message: "Connexion requise.",
       },
       {
         status: 401,
@@ -111,7 +113,7 @@ export async function POST(request: Request) {
   if (!canManage(session)) {
     return NextResponse.json(
       {
-        message: "Forbidden.",
+        message: "Accès refusé.",
       },
       {
         status: 403,
@@ -172,7 +174,7 @@ export async function PATCH(request: Request) {
   if (!session) {
     return NextResponse.json(
       {
-        message: "Authentication required.",
+        message: "Connexion requise.",
       },
       {
         status: 401,
@@ -183,7 +185,7 @@ export async function PATCH(request: Request) {
   if (!canManage(session)) {
     return NextResponse.json(
       {
-        message: "Forbidden.",
+        message: "Accès refusé.",
       },
       {
         status: 403,
@@ -233,7 +235,7 @@ export async function DELETE(request: Request) {
   if (!session) {
     return NextResponse.json(
       {
-        message: "Authentication required.",
+        message: "Connexion requise.",
       },
       {
         status: 401,
@@ -244,7 +246,7 @@ export async function DELETE(request: Request) {
   if (!canManage(session)) {
     return NextResponse.json(
       {
-        message: "Forbidden.",
+        message: "Accès refusé.",
       },
       {
         status: 403,

@@ -3,6 +3,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
+  TooManyAttemptsError,
+  tooManyAttemptsMessage,
+} from "@/server/auth/throttle";
+
+import {
   findUserByEmail,
 } from "@/server/auth/repository";
 
@@ -56,7 +61,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           message:
-            "Authentication required.",
+            "Connexion requise.",
         },
         { status: 401 },
       );
@@ -120,6 +125,13 @@ export async function POST(request: Request) {
         challenge.expiresInMinutes,
     });
   } catch (error) {
+    if (error instanceof TooManyAttemptsError) {
+      return NextResponse.json(
+        { message: tooManyAttemptsMessage(error.retryAfterSeconds) },
+        { status: 429 },
+      );
+    }
+
     console.error(
       "2FA disable request failed:",
       error,
@@ -154,7 +166,7 @@ export async function PUT(request: Request) {
       return NextResponse.json(
         {
           message:
-            "Authentication required.",
+            "Connexion requise.",
         },
         { status: 401 },
       );

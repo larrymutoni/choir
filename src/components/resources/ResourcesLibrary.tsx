@@ -84,8 +84,22 @@ const ALPHABET =
     "",
   );
 
-const PAGE_SIZE = 25;
-const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
+const PAGE_SIZE = 50;
+const PAGE_SIZE_OPTIONS = [25, 50, 100] as const;
+
+const MAX_UPLOAD_MB = 50;
+
+function tooLargeFileMessage(files: File[]) {
+  const file = files.find((item) => item.size > MAX_UPLOAD_MB * 1024 * 1024);
+
+  if (!file) {
+    return "";
+  }
+
+  const sizeMb = Math.round(file.size / 1024 / 1024);
+
+  return `Le fichier « ${file.name} » fait ${sizeMb} Mo. La taille maximale est de ${MAX_UPLOAD_MB} Mo par fichier.`;
+}
 
 function songLastUpdated(
   song: Song,
@@ -2402,6 +2416,13 @@ function CreateSongModal({
       return;
     }
 
+    const sizeError = tooLargeFileMessage([...audioFiles, ...scoreFiles]);
+
+    if (sizeError) {
+      setError(sizeError);
+      return;
+    }
+
     setSaving(true);
     setError("");
 
@@ -2918,6 +2939,13 @@ function UploadFilesModal({
         "Choisissez au moins un fichier.",
       );
 
+      return;
+    }
+
+    const sizeError = tooLargeFileMessage(files);
+
+    if (sizeError) {
+      setError(sizeError);
       return;
     }
 

@@ -29,6 +29,25 @@ function getEmailConfig() {
   };
 }
 
+function allowedRecipients(to: EmailRecipient[]) {
+  if (process.env.EMAIL_MODE === "send") {
+    return to;
+  }
+
+  if (!process.env.EMAIL_MODE && process.env.VERCEL_ENV === "production") {
+    return to;
+  }
+
+  const allowed = (process.env.EMAIL_ALLOWED_RECIPIENTS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+
+  return to.filter((recipient) =>
+    allowed.includes(recipient.email.toLowerCase()),
+  );
+}
+
 export async function sendEmail({
   to,
   subject,
@@ -36,6 +55,22 @@ export async function sendEmail({
   text,
   replyTo,
 }: SendEmailInput) {
+  const recipients = allowedRecipients(to);
+
+  if (recipients.length < to.length) {
+    console.info(
+      "E-mail non envoyé (mode test) :",
+      subject,
+      "→",
+      to.length - recipients.length,
+      "destinataire(s) ignoré(s)",
+    );
+  }
+
+  if (recipients.length === 0) {
+    return { messageId: "log" };
+  }
+
   const { apiKey, senderEmail, senderName } = getEmailConfig();
 
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -50,7 +85,7 @@ export async function sendEmail({
         email: senderEmail,
         name: senderName,
       },
-      to,
+      to: recipients,
       subject,
       htmlContent: html,
       ...(text ? { textContent: text } : {}),

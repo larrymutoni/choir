@@ -17,7 +17,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json(
       {
-        message: "Authentication required.",
+        message: "Connexion requise.",
       },
       {
         status: 401,
@@ -61,7 +61,7 @@ export async function PATCH(request: Request) {
   if (!session) {
     return NextResponse.json(
       {
-        message: "Authentication required.",
+        message: "Connexion requise.",
       },
       {
         status: 401,

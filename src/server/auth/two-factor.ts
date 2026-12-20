@@ -19,6 +19,12 @@ import {
   sendTwoFactorCodeEmail,
 } from "@/server/email/auth";
 
+import {
+  assertNotBlocked,
+  recordAttempt,
+  twoFactorCodeRules,
+} from "@/server/auth/throttle";
+
 const TWO_FACTOR_DURATION_MS =
   15 * 60 * 1000;
 
@@ -149,6 +155,11 @@ export async function issueTwoFactorChallenge({
   email: string;
   purpose: TwoFactorPurpose;
 }) {
+  const rules = twoFactorCodeRules(userId);
+
+  await assertNotBlocked(rules);
+  await recordAttempt(rules);
+
   const code =
     createSixDigitCode();
 

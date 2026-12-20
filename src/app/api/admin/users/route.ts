@@ -15,7 +15,7 @@ async function requireAdminApi() {
   if (!session) {
     return {
       error: NextResponse.json(
-        { message: "Authentication required." },
+        { message: "Connexion requise." },
         { status: 401 },
       ),
     };
@@ -23,7 +23,7 @@ async function requireAdminApi() {
 
   if (!hasRolePermission(session, "members")) {
     return {
-      error: NextResponse.json({ message: "Forbidden." }, { status: 403 }),
+      error: NextResponse.json({ message: "Accès refusé." }, { status: 403 }),
     };
   }
 
@@ -45,7 +45,7 @@ export async function GET() {
     console.error("Unable to retrieve users:", error);
 
     return NextResponse.json(
-      { message: "Unable to retrieve users." },
+      { message: "Impossible de charger les utilisateurs." },
       { status: 500 },
     );
   }
@@ -64,7 +64,7 @@ export async function PATCH(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { message: "Invalid user status data." },
+        { message: "Informations du statut invalides." },
         { status: 400 },
       );
     }
@@ -76,7 +76,7 @@ export async function PATCH(request: Request) {
     console.error("Unable to update user status:", error);
 
     return NextResponse.json(
-      { message: "Unable to update user status." },
+      { message: "Impossible de modifier le statut." },
       { status: 500 },
     );
   }

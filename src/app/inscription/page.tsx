@@ -23,7 +23,7 @@ export default function RegisterPage() {
       if (typeof payload.email === "string" && payload.email.length <= 254) {
         setEmail(payload.email);
       }
-    } catch { /* The API securely checks the signature. */ }
+    } catch {}
   }, []);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -163,6 +163,18 @@ export default function RegisterPage() {
             />
             <p className="mt-1 text-sm text-gray-600">8 caractères minimum.</p>
           </div>
+
+          <p className="text-sm text-gray-600">
+            En créant votre compte, vous confirmez avoir pris connaissance de la page{" "}
+            <Link
+              href="/vie-privee"
+              target="_blank"
+              className="font-semibold text-[#687a5e] underline decoration-[#687a5e]/40 underline-offset-4 transition hover:decoration-[#687a5e]"
+            >
+              Vie privée
+            </Link>
+            .
+          </p>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
 

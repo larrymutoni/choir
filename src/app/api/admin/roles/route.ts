@@ -85,7 +85,7 @@ async function guard() {
     return NextResponse.json(
       {
         message:
-          "Authentication required.",
+          "Connexion requise.",
       },
       {
         status: 401,

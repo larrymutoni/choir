@@ -14,13 +14,13 @@ export async function PATCH(request: Request) {
 
     if (!session) {
       return NextResponse.json(
-        { message: "Authentication required." },
+        { message: "Connexion requise." },
         { status: 401 },
       );
     }
 
     if (session.role !== "super_admin") {
-      return NextResponse.json({ message: "Forbidden." }, { status: 403 });
+      return NextResponse.json({ message: "Accès refusé." }, { status: 403 });
     }
 
     const body = await request.json().catch(() => null);
@@ -28,14 +28,14 @@ export async function PATCH(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { message: "Invalid role data." },
+        { message: "Informations du rôle invalides." },
         { status: 400 },
       );
     }
 
     if (parsed.data.userId === session.user_id) {
       return NextResponse.json(
-        { message: "You cannot change your own role." },
+        { message: "Vous ne pouvez pas modifier votre propre rôle." },
         { status: 400 },
       );
     }
@@ -47,7 +47,7 @@ export async function PATCH(request: Request) {
     console.error("Unable to update role:", error);
 
     return NextResponse.json(
-      { message: "Unable to update role." },
+      { message: "Impossible de modifier le rôle." },
       { status: 500 },
     );
   }

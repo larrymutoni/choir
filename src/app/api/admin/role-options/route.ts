@@ -22,7 +22,7 @@ export async function GET() {
     return NextResponse.json(
       {
         message:
-          "Authentication required.",
+          "Connexion requise.",
       },
       {
         status: 401,
@@ -42,7 +42,7 @@ export async function GET() {
   ) {
     return NextResponse.json(
       {
-        message: "Forbidden.",
+        message: "Accès refusé.",
       },
       {
         status: 403,

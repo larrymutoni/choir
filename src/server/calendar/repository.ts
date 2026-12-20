@@ -13,6 +13,7 @@ export type CalendarStoredEvent = {
   location: string | null;
   notes: string | null;
   colorOverride: string | null;
+  isPublic: boolean;
   seriesId: string | null;
   createdByUserId: string;
   createdAt: string;
@@ -31,6 +32,7 @@ type CalendarStoredEventRow = {
   location: string | null;
   notes: string | null;
   color_override: string | null;
+  is_public: number;
   series_id: string | null;
   created_by_user_id: string;
   created_at: string;
@@ -64,6 +66,7 @@ export type CalendarEventInput = {
   location?: string | null;
   notes?: string | null;
   colorOverride?: string | null;
+  isPublic?: boolean;
   eventKind?: EventKind;
   recurrenceType?: RecurrenceType | null;
   recurrenceUntil?: string | null;
@@ -89,6 +92,7 @@ function mapEvent(row: CalendarStoredEventRow): CalendarStoredEvent {
     location: row.location,
     notes: row.notes,
     colorOverride: row.color_override ?? null,
+    isPublic: Boolean(row.is_public),
     seriesId: row.series_id,
     createdByUserId: row.created_by_user_id,
     createdAt: row.created_at,
@@ -249,4 +253,43 @@ export async function deleteCalendarEvent(id: string) {
       id,
     }),
   });
+}
+
+export type PublicCalendarEvent = {
+  id: string;
+  title: string;
+  startAt: string;
+  endAt: string | null;
+  allDay: boolean;
+  location: string | null;
+  notes: string | null;
+};
+
+export async function listPublicCalendarEvents(limit = 6) {
+  const params = new URLSearchParams({
+    from: new Date().toISOString(),
+    limit: String(limit),
+  });
+
+  const result = await dbRequest<{
+    events: {
+      id: string;
+      title: string;
+      start_at: string;
+      end_at: string | null;
+      all_day: number;
+      location: string | null;
+      notes: string | null;
+    }[];
+  }>(`/v1/calendar-events/public?${params.toString()}`);
+
+  return result.events.map<PublicCalendarEvent>((event) => ({
+    id: event.id,
+    title: event.title,
+    startAt: event.start_at,
+    endAt: event.end_at,
+    allDay: Boolean(event.all_day),
+    location: event.location,
+    notes: event.notes,
+  }));
 }

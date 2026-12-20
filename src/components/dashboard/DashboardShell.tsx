@@ -13,21 +13,16 @@ import {
   Menu,
   PanelsTopLeft,
   Settings,
+  ShieldCheck,
   Type,
   UserRound,
   UsersRound,
   X,
 } from "lucide-react";
 
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import {
-  usePathname,
-  useRouter,
-} from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import NotificationBell from "@/components/dashboard/NotificationBell";
 import { ToastViewport } from "@/components/ui/ToastViewport";
@@ -53,182 +48,86 @@ type DashboardShellProps = {
   user: DashboardUser;
 };
 
-function NavigationIcon({
-  iconKey,
-}: {
-  iconKey: DashboardIconKey;
-}) {
+function NavigationIcon({ iconKey }: { iconKey: DashboardIconKey }) {
   if (iconKey === "dashboard") {
-    return (
-      <LayoutDashboard
-        size={18}
-      />
-    );
+    return <LayoutDashboard size={18} />;
   }
 
   if (iconKey === "calendar") {
-    return (
-      <CalendarRange
-        size={18}
-      />
-    );
+    return <CalendarRange size={18} />;
   }
 
   if (iconKey === "resources") {
-    return (
-      <FolderOpen
-        size={18}
-      />
-    );
+    return <FolderOpen size={18} />;
   }
 
   if (iconKey === "members") {
-    return (
-      <UsersRound
-        size={18}
-      />
-    );
+    return <UsersRound size={18} />;
   }
 
   if (iconKey === "content") {
-    return (
-      <Type
-        size={18}
-      />
-    );
+    return <Type size={18} />;
   }
 
-  if (
-    iconKey === "images" ||
-    iconKey === "siteGallery"
-  ) {
-    return (
-      <ImageIcon
-        size={18}
-      />
-    );
+  if (iconKey === "images" || iconKey === "siteGallery") {
+    return <ImageIcon size={18} />;
   }
 
   if (iconKey === "settings") {
-    return (
-      <Settings
-        size={18}
-      />
-    );
+    return <Settings size={18} />;
   }
 
-  return (
-    <LayoutDashboard
-      size={18}
-    />
-  );
+  return <LayoutDashboard size={18} />;
 }
 
-function isActive(
-  pathname: string,
-  href: string,
-) {
+function isActive(pathname: string, href: string) {
   if (href === "/membre") {
-    return (
-      pathname === "/membre"
-    );
+    return pathname === "/membre";
   }
 
-  return (
-    pathname === href ||
-    pathname.startsWith(
-      `${href}/`,
-    )
-  );
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function DashboardShell({
-  children,
-  links,
-  user,
-}: DashboardShellProps) {
-  const pathname =
-    usePathname();
+export function DashboardShell({ children, links, user }: DashboardShellProps) {
+  const pathname = usePathname();
 
-  const router =
-    useRouter();
+  const router = useRouter();
 
-  const mainLinks =
-    links.filter(
-      (link) =>
-        link.group === "main",
-    );
+  const mainLinks = links.filter((link) => link.group === "main");
 
-  const managementLinks =
-    links.filter(
-      (link) =>
-        link.group ===
-        "management",
-    );
+  const managementLinks = links.filter((link) => link.group === "management");
 
-  const [
-    mobileOpen,
-    setMobileOpen,
-  ] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const [
-    managementOpen,
-    setManagementOpen,
-  ] = useState(true);
+  const [managementOpen, setManagementOpen] = useState(true);
 
-  const [
-    profileOpen,
-    setProfileOpen,
-  ] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
-  const [
-    avatarFailed,
-    setAvatarFailed,
-  ] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
-  const [
-    loggingOut,
-    setLoggingOut,
-  ] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     setAvatarFailed(false);
   }, [user.avatarKey]);
 
-  const currentLink =
-    [
-      ...mainLinks,
-      ...managementLinks,
-    ].find((link) =>
-      isActive(
-        pathname,
-        link.href,
-      ),
-    );
+  const currentLink = [...mainLinks, ...managementLinks].find((link) =>
+    isActive(pathname, link.href),
+  );
 
   const pageTitle =
     pathname === "/membre/parametres"
       ? "Mon compte"
-      : currentLink?.label ??
-        (pathname.startsWith(
-          "/admin",
-        )
-          ? "Administration"
-          : "Espace membre");
+      : (currentLink?.label ??
+        (pathname.startsWith("/admin") ? "Administration" : "Espace membre"));
 
-  const initials =
-    `${user.firstname.charAt(
-      0,
-    )}${user.lastname.charAt(
-      0,
-    )}`.toUpperCase();
+  const initials = `${user.firstname.charAt(0)}${user.lastname.charAt(
+    0,
+  )}`.toUpperCase();
 
-  const avatarUrl =
-    user.avatarKey
-      ? `/api/member/profile/avatar?v=${encodeURIComponent(
-          user.avatarKey,
-        )}`
-      : null;
+  const avatarUrl = user.avatarKey
+    ? `/api/member/profile/avatar?v=${encodeURIComponent(user.avatarKey)}`
+    : null;
 
   async function logout() {
     if (loggingOut) {
@@ -238,30 +137,19 @@ export function DashboardShell({
     setLoggingOut(true);
 
     try {
-      await fetch(
-        "/api/auth/logout",
-        {
-          method: "POST",
-        },
-      );
+      await fetch("/api/auth/logout", {
+        method: "POST",
+      });
     } finally {
-      router.replace(
-        "/connexion",
-      );
+      router.replace("/connexion");
 
       router.refresh();
     }
   }
 
-  function UserAvatar({
-    size = "md",
-  }: {
-    size?: "sm" | "md";
-  }) {
+  function UserAvatar({ size = "md" }: { size?: "sm" | "md" }) {
     const sizeClass =
-      size === "sm"
-        ? "h-9 w-9 text-[11px]"
-        : "h-10 w-10 text-xs";
+      size === "sm" ? "h-9 w-9 text-[11px]" : "h-10 w-10 text-xs";
 
     return (
       <div
@@ -270,20 +158,12 @@ export function DashboardShell({
           sizeClass,
         ].join(" ")}
       >
-        {avatarUrl &&
-        !avatarFailed ? (
+        {avatarUrl && !avatarFailed ? (
           <img
-            key={
-              user.avatarKey ??
-              "avatar"
-            }
+            key={user.avatarKey ?? "avatar"}
             src={avatarUrl}
             alt={`${user.firstname} ${user.lastname}`}
-            onError={() =>
-              setAvatarFailed(
-                true,
-              )
-            }
+            onError={() => setAvatarFailed(true)}
             className="h-full w-full object-cover"
           />
         ) : (
@@ -298,28 +178,19 @@ export function DashboardShell({
     mobile = false,
     compact = false,
   }: {
-    link:
-      DashboardNavigationItem;
+    link: DashboardNavigationItem;
     mobile?: boolean;
     compact?: boolean;
   }) {
-    const disabled =
-      link.disabled === true;
+    const disabled = link.disabled === true;
 
-    const active =
-      !disabled &&
-      isActive(
-        pathname,
-        link.href,
-      );
+    const active = !disabled && isActive(pathname, link.href);
 
     return (
       <Link
         href={link.href}
         aria-disabled={disabled}
-        tabIndex={
-          disabled ? -1 : undefined
-        }
+        tabIndex={disabled ? -1 : undefined}
         onClick={(event) => {
           if (disabled) {
             event.preventDefault();
@@ -327,9 +198,7 @@ export function DashboardShell({
           }
 
           if (mobile) {
-            setMobileOpen(
-              false,
-            );
+            setMobileOpen(false);
           }
         }}
         className={[
@@ -354,62 +223,33 @@ export function DashboardShell({
                 : "text-slate-400 group-hover:text-slate-700",
           ].join(" ")}
         >
-          <NavigationIcon
-            iconKey={
-              link.iconKey
-            }
-          />
+          <NavigationIcon iconKey={link.iconKey} />
         </span>
 
-        <span className="min-w-0 flex-1 truncate">
-          {link.label}
-        </span>
+        <span className="min-w-0 flex-1 truncate">{link.label}</span>
       </Link>
     );
   }
 
-  function Navigation({
-    mobile = false,
-  }: {
-    mobile?: boolean;
-  }) {
+  function Navigation({ mobile = false }: { mobile?: boolean }) {
     return (
       <div className="flex min-h-full flex-col">
         <div>
           <nav className="space-y-1">
-            {mainLinks.map(
-              (link) => (
-                <NavLink
-                  key={
-                    link.href
-                  }
-                  link={link}
-                  mobile={
-                    mobile
-                  }
-                />
-              ),
-            )}
+            {mainLinks.map((link) => (
+              <NavLink key={link.href} link={link} mobile={mobile} />
+            ))}
           </nav>
         </div>
 
-        {managementLinks.length >
-          0 && (
+        {managementLinks.length > 0 && (
           <div className="mt-7">
             <button
               type="button"
-              onClick={() =>
-                setManagementOpen(
-                  (current) =>
-                    !current,
-                )
-              }
+              onClick={() => setManagementOpen((current) => !current)}
               className="mb-2 flex w-full items-center gap-2 px-3 text-left"
             >
-              <PanelsTopLeft
-                size={14}
-                className="text-slate-400"
-              />
+              <PanelsTopLeft size={14} className="text-slate-400" />
 
               <span className="flex-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 Administration
@@ -419,31 +259,21 @@ export function DashboardShell({
                 size={14}
                 className={[
                   "text-slate-400 transition-transform",
-                  managementOpen
-                    ? "rotate-180"
-                    : "",
+                  managementOpen ? "rotate-180" : "",
                 ].join(" ")}
               />
             </button>
 
             {managementOpen && (
               <nav className="space-y-1">
-                {managementLinks.map(
-                  (link) => (
-                    <NavLink
-                      key={
-                        link.href
-                      }
-                      link={
-                        link
-                      }
-                      mobile={
-                        mobile
-                      }
-                      compact
-                    />
-                  ),
-                )}
+                {managementLinks.map((link) => (
+                  <NavLink
+                    key={link.href}
+                    link={link}
+                    mobile={mobile}
+                    compact
+                  />
+                ))}
               </nav>
             )}
           </div>
@@ -456,11 +286,18 @@ export function DashboardShell({
             rel="noopener noreferrer"
             className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
           >
-            <ExternalLink
-              size={17}
-            />
-
+            <ExternalLink size={17} />
             Voir le site public
+          </a>
+
+          <a
+            href="/vie-privee"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+          >
+            <ShieldCheck size={17} />
+            Vie privée
           </a>
         </div>
       </div>
@@ -473,9 +310,7 @@ export function DashboardShell({
 
       <aside className="hidden w-[230px] shrink-0 border-r border-slate-200 bg-white lg:flex lg:h-screen lg:flex-col">
         <div className="flex h-[72px] shrink-0 items-center border-b border-slate-100 px-5">
-          <Link
-            href="/membre"
-          >
+          <Link href="/membre">
             <img
               src="/images/logo-chorale.png"
               alt="Chorale Rayon de Soleil Lyon 6"
@@ -503,12 +338,7 @@ export function DashboardShell({
             <div className="relative">
               <button
                 type="button"
-                onClick={() =>
-                  setProfileOpen(
-                    (current) =>
-                      !current,
-                  )
-                }
+                onClick={() => setProfileOpen((current) => !current)}
                 className={[
                   "flex items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left transition",
                   profileOpen
@@ -520,18 +350,11 @@ export function DashboardShell({
 
                 <div className="min-w-0 pr-1">
                   <p className="max-w-40 truncate text-sm font-semibold text-slate-900">
-                    {
-                      user.firstname
-                    }{" "}
-                    {
-                      user.lastname
-                    }
+                    {user.firstname} {user.lastname}
                   </p>
 
                   <p className="text-[11px] text-slate-500">
-                    {getRoleLabel(
-                      user.role,
-                    )}
+                    {getRoleLabel(user.role)}
                   </p>
                 </div>
 
@@ -539,9 +362,7 @@ export function DashboardShell({
                   size={14}
                   className={[
                     "text-slate-400 transition-transform",
-                    profileOpen
-                      ? "rotate-180"
-                      : "",
+                    profileOpen ? "rotate-180" : "",
                   ].join(" ")}
                 />
               </button>
@@ -553,12 +374,7 @@ export function DashboardShell({
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-950">
-                        {
-                          user.firstname
-                        }{" "}
-                        {
-                          user.lastname
-                        }
+                        {user.firstname} {user.lastname}
                       </p>
 
                       <p className="mt-0.5 truncate text-xs text-slate-500">
@@ -566,36 +382,24 @@ export function DashboardShell({
                       </p>
 
                       <p className="mt-1 text-[11px] font-medium text-slate-400">
-                        {getRoleLabel(
-                          user.role,
-                        )}
+                        {getRoleLabel(user.role)}
                       </p>
                     </div>
 
                     <button
                       type="button"
-                      onClick={() =>
-                        setProfileOpen(
-                          false,
-                        )
-                      }
+                      onClick={() => setProfileOpen(false)}
                       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                       aria-label="Fermer"
                     >
-                      <X
-                        size={
-                          15
-                        }
-                      />
+                      <X size={15} />
                     </button>
                   </div>
 
                   <div className="p-2">
                     <Link
                       href="/membre/parametres"
-                      onClick={() =>
-                        setProfileOpen(false)
-                      }
+                      onClick={() => setProfileOpen(false)}
                       className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
                     >
                       <UserRound size={17} />
@@ -604,23 +408,13 @@ export function DashboardShell({
 
                     <button
                       type="button"
-                      onClick={() =>
-                        void logout()
-                      }
-                      disabled={
-                        loggingOut
-                      }
+                      onClick={() => void logout()}
+                      disabled={loggingOut}
                       className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 disabled:opacity-50"
                     >
-                      <LogOut
-                        size={
-                          17
-                        }
-                      />
+                      <LogOut size={17} />
 
-                      {loggingOut
-                        ? "Déconnexion..."
-                        : "Se déconnecter"}
+                      {loggingOut ? "Déconnexion..." : "Se déconnecter"}
                     </button>
                   </div>
                 </div>
@@ -642,17 +436,11 @@ export function DashboardShell({
 
               <button
                 type="button"
-                onClick={() =>
-                  setMobileOpen(
-                    true,
-                  )
-                }
+                onClick={() => setMobileOpen(true)}
                 className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-800 hover:bg-slate-100"
                 aria-label="Ouvrir le menu"
               >
-                <Menu
-                  size={20}
-                />
+                <Menu size={20} />
               </button>
             </div>
           </div>
@@ -662,11 +450,7 @@ export function DashboardShell({
           <div className="fixed inset-0 z-[100] lg:hidden">
             <button
               type="button"
-              onClick={() =>
-                setMobileOpen(
-                  false,
-                )
-              }
+              onClick={() => setMobileOpen(false)}
               className="absolute inset-0 bg-slate-950/30 backdrop-blur-[2px]"
               aria-label="Fermer le menu"
             />
@@ -681,17 +465,11 @@ export function DashboardShell({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setMobileOpen(
-                      false,
-                    )
-                  }
+                  onClick={() => setMobileOpen(false)}
                   className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-slate-100"
                   aria-label="Fermer"
                 >
-                  <X
-                    size={19}
-                  />
+                  <X size={19} />
                 </button>
               </div>
 
@@ -700,12 +478,7 @@ export function DashboardShell({
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-slate-900">
-                    {
-                      user.firstname
-                    }{" "}
-                    {
-                      user.lastname
-                    }
+                    {user.firstname} {user.lastname}
                   </p>
 
                   <p className="mt-0.5 truncate text-xs text-slate-500">
@@ -715,17 +488,13 @@ export function DashboardShell({
               </div>
 
               <div className="min-h-0 flex-1 overflow-y-auto px-3 py-5">
-                <Navigation
-                  mobile
-                />
+                <Navigation mobile />
               </div>
 
               <div className="border-t border-slate-200 p-3">
                 <Link
                   href="/membre/parametres"
-                  onClick={() =>
-                    setMobileOpen(false)
-                  }
+                  onClick={() => setMobileOpen(false)}
                   className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 >
                   <UserRound size={17} />
@@ -734,21 +503,13 @@ export function DashboardShell({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    void logout()
-                  }
-                  disabled={
-                    loggingOut
-                  }
+                  onClick={() => void logout()}
+                  disabled={loggingOut}
                   className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100"
                 >
-                  <LogOut
-                    size={17}
-                  />
+                  <LogOut size={17} />
 
-                  {loggingOut
-                    ? "Déconnexion..."
-                    : "Se déconnecter"}
+                  {loggingOut ? "Déconnexion..." : "Se déconnecter"}
                 </button>
               </div>
             </aside>
@@ -756,9 +517,7 @@ export function DashboardShell({
         )}
 
         <main className="min-w-0 flex-1 overflow-y-auto bg-slate-50 px-4 py-5 sm:px-6 lg:px-7 lg:py-6 xl:px-8">
-          <div className="mx-auto w-full max-w-[1440px]">
-            {children}
-          </div>
+          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
         </main>
       </div>
     </div>

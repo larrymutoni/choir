@@ -48,7 +48,7 @@ async function requireManager() {
     return {
       response: NextResponse.json(
         {
-          message: "Authentication required.",
+          message: "Connexion requise.",
         },
         {
           status: 401,
@@ -61,7 +61,7 @@ async function requireManager() {
     return {
       response: NextResponse.json(
         {
-          message: "Forbidden.",
+          message: "Accès refusé.",
         },
         {
           status: 403,

@@ -16,7 +16,7 @@ export async function PATCH(request: Request) {
 
     if (!session) {
       return NextResponse.json(
-        { message: "Authentication required." },
+        { message: "Connexion requise." },
         { status: 401 },
       );
     }
@@ -26,7 +26,7 @@ export async function PATCH(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { message: "Invalid profile data." },
+        { message: "Informations du profil invalides." },
         { status: 400 },
       );
     }
@@ -53,7 +53,7 @@ export async function PATCH(request: Request) {
     }
 
     return NextResponse.json(
-      { message: "Unable to update profile." },
+      { message: "Impossible de modifier le profil." },
       { status: 500 },
     );
   }

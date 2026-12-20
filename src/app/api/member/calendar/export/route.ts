@@ -15,19 +15,20 @@ function parisDateTime(iso: string) {
   return { date: `${part("day")}/${part("month")}/${part("year")}`, time: `${part("hour")}:${part("minute")}` };
 }
 
-export async function GET(request: Request) {
+function currentSeason() {
+  const now = new Date();
+  const startYear = now.getUTCMonth() >= 8 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  return {
+    start: new Date(Date.UTC(startYear, 8, 1)).toISOString(),
+    end: new Date(Date.UTC(startYear + 1, 8, 1)).toISOString(),
+  };
+}
+
+export async function GET() {
   const session = await getCurrentSession();
   if (!session) return NextResponse.json({ message: "Connexion requise." }, { status: 401 });
 
-  const params = new URL(request.url).searchParams;
-  const start = params.get("start") ?? "";
-  const end = params.get("end") ?? "";
-  const startMs = Date.parse(start);
-  const endMs = Date.parse(end);
-  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs ||
-      endMs - startMs > 100 * 24 * 60 * 60 * 1000) {
-    return NextResponse.json({ message: "Période d'export invalide." }, { status: 400 });
-  }
+  const { start, end } = currentSeason();
 
   try {
     const events = await listCalendarOccurrences(start, end);

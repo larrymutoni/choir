@@ -1,12 +1,15 @@
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { ContentForm } from "@/components/admin/ContentForm";
 import { contentArrayToMap } from "@/lib/content";
-import { getSupabaseImageUrl } from "@/lib/images";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { readContact } from "@/lib/contact";
+import { siteImage } from "@/lib/images";
 import { canAccess, requirePermission } from "@/lib/auth";
+import { PRIVACY_ADMIN_PAGE, PRIVACY_DEFAULTS } from "@/lib/privacy-policy";
 import { listSiteContent } from "@/server/content/repository";
 
 const pageContentDefaults: Record<string, string> = {
+  ...PRIVACY_DEFAULTS,
+
   home_spirit_eyebrow: "L’esprit du groupe",
   home_spirit_title: "Chanter, écouter, partager.",
   home_spirit_text:
@@ -256,25 +259,6 @@ const pages = [
           },
         ],
       },
-      {
-        id: "members",
-        title: "Membres",
-        imageKey: "members_board",
-        imageLabel: "Trombinoscope",
-        fields: [
-          {
-            key: "about_members_title",
-            label: "Titre",
-            type: "text" as const,
-          },
-          {
-            key: "about_members_text",
-            label: "Texte",
-            type: "textarea" as const,
-            rows: 3,
-          },
-        ],
-      },
     ],
   },
 
@@ -368,100 +352,15 @@ const pages = [
       },
     ],
   },
-];
 
-type SiteImageRow = {
-  key: string;
-  path: string;
-  alt_text: string | null;
-  updated_at: string;
-};
+  PRIVACY_ADMIN_PAGE,
+];
 
 export default async function AdminContentPage() {
   const admin = await requirePermission("content");
 
-  const supabase = createAdminClient();
-
-  const [
-    contentItems,
-    {
-      data: siteImages,
-      error: imageError,
-    },
-    {
-      data: contactSettings,
-      error: contactSettingsError,
-    },
-    {
-      data: contactPeople,
-      error: contactPeopleError,
-    },
-  ] = await Promise.all([
-    listSiteContent(),
-
-    supabase
-      .from("site_images")
-      .select(
-        "key, path, alt_text, updated_at",
-      ),
-
-    supabase
-      .from("contact_settings")
-      .select(
-        "email, admin_address, rehearsal_address, accessibility_note, show_map, map_query",
-      )
-      .limit(1)
-      .maybeSingle(),
-
-    supabase
-      .from("contact_people")
-      .select(
-        "name, role_label, phone, position, is_visible",
-      )
-      .order(
-        "position",
-        { ascending: true },
-      ),
-  ]);
-
-  if (imageError) {
-    throw new Error(
-      imageError.message,
-    );
-  }
-
-  if (contactSettingsError) {
-    throw new Error(
-      contactSettingsError.message,
-    );
-  }
-
-  if (contactPeopleError) {
-    throw new Error(
-      contactPeopleError.message,
-    );
-  }
-
-  const content =
-    contentArrayToMap(
-      contentItems,
-    );
-
-  const imageMap =
-    (
-      (siteImages ??
-        []) as SiteImageRow[]
-    ).reduce<
-      Record<
-        string,
-        SiteImageRow
-      >
-    >((acc, image) => {
-      acc[image.key] =
-        image;
-
-      return acc;
-    }, {});
+  const content = contentArrayToMap(await listSiteContent());
+  const contact = readContact(content);
 
   const editorPages =
     pages.map((page) => ({
@@ -473,10 +372,7 @@ export default async function AdminContentPage() {
           (group) => {
             const image =
               group.imageKey
-                ? imageMap[
-                    group
-                      .imageKey
-                  ]
+                ? siteImage(content, group.imageKey)
                 : null;
 
             return {
@@ -497,15 +393,10 @@ export default async function AdminContentPage() {
                         "Image",
 
                       url:
-                        image
-                          ? getSupabaseImageUrl(
-                              image.path,
-                              image.updated_at,
-                            )
-                          : "",
+                        image?.url ?? "",
 
                       alt:
-                        image?.alt_text ?? "",
+                        image?.alt ?? "",
 
                       canRemove: true,
                     }
@@ -553,41 +444,7 @@ export default async function AdminContentPage() {
           admin,
           "images",
         )}
-        contactData={{
-          email:
-            contactSettings?.email ??
-            "",
-          admin_address:
-            contactSettings?.admin_address ??
-            "",
-          rehearsal_address:
-            contactSettings?.rehearsal_address ??
-            "",
-          accessibility_note:
-            contactSettings?.accessibility_note ??
-            "",
-          show_map:
-            contactSettings?.show_map ??
-            true,
-          map_query:
-            contactSettings?.map_query ??
-            "",
-          contact_people:
-            (contactPeople ?? []).map(
-              (person) => ({
-                name:
-                  person.name,
-                role_label:
-                  person.role_label ??
-                  "",
-                phone:
-                  person.phone ??
-                  "",
-                is_visible:
-                  person.is_visible,
-              }),
-            ),
-        }}
+        contactData={contact}
       />
     </main>
   );

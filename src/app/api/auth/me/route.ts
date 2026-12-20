@@ -22,7 +22,7 @@ export async function GET() {
     console.error("Session lookup failed:", error);
 
     return NextResponse.json(
-      { message: "Unable to retrieve session." },
+      { message: "Impossible de vérifier la session." },
       { status: 500 },
     );
   }

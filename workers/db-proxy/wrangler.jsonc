@@ -18,5 +18,28 @@
       "binding": "PRIVATE_STORAGE",
       "bucket_name": "chorale-private"
     }
-  ]
+  ],
+  "env": {
+    "preview": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "chorale-db-preview",
+          "database_id": "8a19ba6a-a15c-47fa-a2c1-745a262d9cd6"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "PUBLIC_STORAGE",
+          "bucket_name": "chorale-preview-public",
+          "jurisdiction": "eu"
+        },
+        {
+          "binding": "PRIVATE_STORAGE",
+          "bucket_name": "chorale-preview-private",
+          "jurisdiction": "eu"
+        }
+      ]
+    }
+  }
 }

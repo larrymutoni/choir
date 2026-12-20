@@ -67,22 +67,6 @@ export const dashboardNavigationItems:
       group: "management",
       permission: "content",
     },
-    {
-      label: "Images",
-      href: "/admin/images",
-      iconKey: "images",
-      group: "management",
-      permission: "images",
-      disabled: true,
-    },
-    {
-      label: "Paramètres du site",
-      href: "/admin/settings",
-      iconKey: "settings",
-      group: "management",
-      permission: "settings",
-      disabled: true,
-    },
   ];
 
 export function getDashboardNavigation(

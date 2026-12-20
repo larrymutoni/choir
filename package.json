@@ -6,12 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "worker:dev": "wrangler dev --config workers/db-proxy/wrangler.jsonc",
+    "worker:deploy:preview": "wrangler deploy --config workers/db-proxy/wrangler.jsonc --env preview",
+    "worker:deploy:production": "wrangler deploy --config workers/db-proxy/wrangler.jsonc",
+    "db:copy:local": "bash scripts/db-copy.sh local",
+    "db:copy:preview": "bash scripts/db-copy.sh preview"
   },
   "dependencies": {
     "@fullcalendar/react": "7.1.0",
-    "@supabase/ssr": "^0.10.3",
-    "@supabase/supabase-js": "^2.105.4",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "exceljs-hardened": "^5.0.0",

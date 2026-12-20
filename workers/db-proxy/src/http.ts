@@ -12,9 +12,19 @@ export function json(data: unknown, status = 200) {
 export function isAuthorized(request: Request, env: Env) {
   if (!env.DB_PROXY_SECRET) return false;
 
-  return (
-    request.headers.get("Authorization") === `Bearer ${env.DB_PROXY_SECRET}`
-  );
+  const encoder = new TextEncoder();
+  const received = encoder.encode(request.headers.get("Authorization") ?? "");
+  const expected = encoder.encode(`Bearer ${env.DB_PROXY_SECRET}`);
+
+  if (received.length !== expected.length) return false;
+
+  let difference = 0;
+
+  for (let index = 0; index < expected.length; index++) {
+    difference |= received[index] ^ expected[index];
+  }
+
+  return difference === 0;
 }
 
 export async function readJson<T>(request: Request): Promise<T> {
