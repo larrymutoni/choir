@@ -29,12 +29,23 @@ function getEmailConfig() {
   };
 }
 
-function shouldSendEmails() {
-  if (process.env.EMAIL_MODE) {
-    return process.env.EMAIL_MODE === "send";
+function allowedRecipients(to: EmailRecipient[]) {
+  if (process.env.EMAIL_MODE === "send") {
+    return to;
   }
 
-  return process.env.VERCEL_ENV === "production";
+  if (!process.env.EMAIL_MODE && process.env.VERCEL_ENV === "production") {
+    return to;
+  }
+
+  const allowed = (process.env.EMAIL_ALLOWED_RECIPIENTS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+
+  return to.filter((recipient) =>
+    allowed.includes(recipient.email.toLowerCase()),
+  );
 }
 
 export async function sendEmail({
@@ -44,9 +55,19 @@ export async function sendEmail({
   text,
   replyTo,
 }: SendEmailInput) {
-  if (!shouldSendEmails()) {
-    console.info("E-mail non envoyé (mode test) :", subject, "→", to);
+  const recipients = allowedRecipients(to);
 
+  if (recipients.length < to.length) {
+    console.info(
+      "E-mail non envoyé (mode test) :",
+      subject,
+      "→",
+      to.length - recipients.length,
+      "destinataire(s) ignoré(s)",
+    );
+  }
+
+  if (recipients.length === 0) {
     return { messageId: "log" };
   }
 
@@ -64,7 +85,7 @@ export async function sendEmail({
         email: senderEmail,
         name: senderName,
       },
-      to,
+      to: recipients,
       subject,
       htmlContent: html,
       ...(text ? { textContent: text } : {}),
