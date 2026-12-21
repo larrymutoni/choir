@@ -23,6 +23,7 @@ const permissions =
     resources: z.boolean(),
     content: z.boolean(),
     documents: z.boolean().default(false),
+    technical: z.boolean().default(false),
     images: z.boolean(),
     gallery: z.boolean(),
     settings: z.boolean(),

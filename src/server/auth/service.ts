@@ -1,3 +1,4 @@
+import type { VoiceType } from "@/lib/voices";
 import bcrypt from "bcryptjs";
 import { createUserSession } from "@/server/auth/session";
 import { verifyInvitationToken } from "@/server/auth/invitation";
@@ -194,6 +195,7 @@ export async function updateMemberProfile(
     lastname: string;
     email: string;
     phone?: string | null;
+    voiceType?: VoiceType | null;
   },
 ) {
   return updateUserProfileRecord(userId, input);

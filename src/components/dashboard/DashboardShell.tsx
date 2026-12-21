@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FileText,
   FolderOpen,
+  Gauge,
   ImageIcon,
   LayoutDashboard,
   LogOut,
@@ -77,6 +78,10 @@ function NavigationIcon({ iconKey }: { iconKey: DashboardIconKey }) {
 
   if (iconKey === "documents") {
     return <FileText size={18} />;
+  }
+
+  if (iconKey === "technical") {
+    return <Gauge size={18} />;
   }
 
   if (iconKey === "settings") {

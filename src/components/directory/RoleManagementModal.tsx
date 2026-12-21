@@ -26,6 +26,7 @@ type Permissions = {
   resources: boolean;
   content: boolean;
   documents: boolean;
+  technical: boolean;
   images: boolean;
   gallery: boolean;
   settings: boolean;
@@ -69,6 +70,7 @@ const emptyPermissions:
   resources: false,
   content: false,
   documents: false,
+  technical: false,
   images: false,
   gallery: false,
   settings: false,
@@ -101,6 +103,10 @@ const permissionRows: Array<{
   {
     key: "gallery",
     label: "Gérer la galerie",
+  },
+  {
+    key: "technical",
+    label: "Administration technique",
   },
 ];
 

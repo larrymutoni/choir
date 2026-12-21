@@ -1,4 +1,8 @@
 import { Env, json, normalizeEmail, readJson } from "./http";
+import {
+  VOICE_TYPES,
+  type VoiceType,
+} from "./members";
 import { verifyMemberInvitation } from "./member-invitations";
 
 type UserRow = {
@@ -622,10 +626,14 @@ export async function updateUserProfile(
       lastname?: string;
       email?: string;
       phone?: string | null;
+      voiceType?: string | null;
     }>(request);
 
   if (
     !body.userId ||
+    (body.voiceType !== undefined &&
+      body.voiceType !== null &&
+      !VOICE_TYPES.includes(body.voiceType as VoiceType)) ||
     !body.firstname?.trim() ||
     !body.lastname?.trim() ||
     !body.email?.trim()
@@ -822,6 +830,21 @@ export async function updateUserProfile(
         member.id,
       ),
     );
+
+    if (body.voiceType !== undefined) {
+      statements.push(
+        env.DB.prepare(
+          `
+          UPDATE members
+          SET voice_type = ?
+          WHERE id = ?
+          `,
+        ).bind(
+          body.voiceType,
+          member.id,
+        ),
+      );
+    }
 
     /*
      * Keep the legacy authorized-email

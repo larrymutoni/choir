@@ -1,14 +1,42 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import {
+  Bell,
+  CalendarDays,
+  FileText,
+  Images,
+  Megaphone,
+  Music2,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+
+type NotificationKind =
+  | "calendar"
+  | "resources"
+  | "gallery"
+  | "documents"
+  | "message";
 
 type Notification = {
   id: string;
   message: string;
   href: string;
+  kind: NotificationKind;
+  author: string | null;
   created_at: string;
+};
+
+const kinds: Record<
+  NotificationKind,
+  { label: string; icon: LucideIcon; className: string }
+> = {
+  calendar: { label: "Calendrier", icon: CalendarDays, className: "bg-blue-50 text-blue-700" },
+  resources: { label: "Répertoire", icon: Music2, className: "bg-violet-50 text-violet-700" },
+  gallery: { label: "Galerie", icon: Images, className: "bg-amber-50 text-amber-700" },
+  documents: { label: "Documents", icon: FileText, className: "bg-emerald-50 text-emerald-700" },
+  message: { label: "Message", icon: Megaphone, className: "bg-rose-50 text-rose-700" },
 };
 
 function formatDate(value: string) {
@@ -121,56 +149,30 @@ export default function NotificationBell() {
       return;
     }
 
-    const pending = [
-      ...notifications,
-    ];
-
     setMarkingAll(true);
-
-    /*
-     * Optimistic UI:
-     * the badge and the list disappear immediately.
-     */
     setNotifications([]);
 
     try {
-      const responses =
-        await Promise.all(
-          pending.map(
-            (notification) =>
-              fetch(
-                "/api/member/notifications",
-                {
-                  method: "PATCH",
-                  headers: {
-                    "Content-Type":
-                      "application/json",
-                  },
-                  body:
-                    JSON.stringify({
-                      notificationId:
-                        notification.id,
-                    }),
-                },
-              ),
-          ),
-        );
+      const response = await fetch(
+        "/api/member/notifications",
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify({
+            all: true,
+          }),
+        },
+      );
 
-      if (
-        responses.some(
-          (response) =>
-            !response.ok,
-        )
-      ) {
+      if (!response.ok) {
         throw new Error(
-          "Impossible de marquer toutes les notifications comme lues.",
+          "Impossible de marquer les notifications comme lues.",
         );
       }
     } catch {
-      /*
-       * If one update failed, reload the real
-       * unread state from the server.
-       */
       await load();
     } finally {
       setMarkingAll(false);
@@ -233,28 +235,45 @@ export default function NotificationBell() {
             ) : (
               <div className="max-h-80 overflow-y-auto p-1.5">
                 {notifications.map(
-                  (notification) => (
-                    <button
-                      key={notification.id}
-                      type="button"
-                      onClick={() =>
-                        void viewNotification(
-                          notification,
-                        )
-                      }
-                      className="w-full rounded-lg px-3 py-3 text-left transition hover:bg-zinc-50"
-                    >
-                      <p className="text-[13px] leading-5 text-zinc-800">
-                        {notification.message}
-                      </p>
+                  (notification) => {
+                    const kind =
+                      kinds[notification.kind] ??
+                      kinds.message;
+                    const Icon = kind.icon;
 
-                      <p className="mt-1.5 text-[11px] text-zinc-400">
-                        {formatDate(
-                          notification.created_at,
-                        )}
-                      </p>
-                    </button>
-                  ),
+                    return (
+                      <button
+                        key={notification.id}
+                        type="button"
+                        onClick={() =>
+                          void viewNotification(
+                            notification,
+                          )
+                        }
+                        className="w-full rounded-lg px-3 py-3 text-left transition hover:bg-zinc-50"
+                      >
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${kind.className}`}
+                        >
+                          <Icon size={12} />
+                          {kind.label}
+                        </span>
+
+                        <p className="mt-1.5 whitespace-pre-line text-[13px] leading-5 text-zinc-800">
+                          {notification.message}
+                        </p>
+
+                        <p className="mt-1.5 text-[11px] text-zinc-400">
+                          {notification.author
+                            ? `${notification.author} · `
+                            : ""}
+                          {formatDate(
+                            notification.created_at,
+                          )}
+                        </p>
+                      </button>
+                    );
+                  },
                 )}
               </div>
             )}

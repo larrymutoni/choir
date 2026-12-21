@@ -5,15 +5,17 @@ import {
   readJson,
 } from "./http";
 
+export const VOICE_TYPES = ["soprano", "alto", "tenor", "baryton", "basse"] as const;
+
+export type VoiceType = (typeof VOICE_TYPES)[number];
+
 type MemberInput = {
   firstname?: string;
   lastname?: string;
   email?: string;
   phone?: string | null;
   voiceType?:
-    | "soprano"
-    | "alto"
-    | "tenor"
+    | VoiceType
     | null;
 };
 
@@ -24,9 +26,7 @@ type MemberRow = {
   email: string;
   phone: string | null;
   voice_type:
-    | "soprano"
-    | "alto"
-    | "tenor"
+    | VoiceType
     | null;
   created_at: string;
   updated_at: string;
@@ -85,11 +85,7 @@ function validateMemberInput(
     !validEmail(email) ||
     (
       voiceType !== null &&
-      ![
-        "soprano",
-        "alto",
-        "tenor",
-      ].includes(voiceType)
+      !VOICE_TYPES.includes(voiceType as VoiceType)
     )
   ) {
     return null;

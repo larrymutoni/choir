@@ -4,12 +4,18 @@ import { z } from "zod";
 import { getCurrentSession } from "@/server/auth/session";
 import {
   listUnreadMemberNotifications,
+  markAllMemberNotificationsSeen,
   markMemberNotificationSeen,
 } from "@/server/notifications/repository";
 
-const seenSchema = z.object({
-  notificationId: z.string().min(1),
-});
+const seenSchema = z.union([
+  z.object({
+    notificationId: z.string().min(1),
+  }),
+  z.object({
+    all: z.literal(true),
+  }),
+]);
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -86,10 +92,16 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    await markMemberNotificationSeen(
-      parsed.data.notificationId,
-      session.user_id,
-    );
+    if ("all" in parsed.data) {
+      await markAllMemberNotificationsSeen(
+        session.user_id,
+      );
+    } else {
+      await markMemberNotificationSeen(
+        parsed.data.notificationId,
+        session.user_id,
+      );
+    }
 
     return NextResponse.json({
       ok: true,

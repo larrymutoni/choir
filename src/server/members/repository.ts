@@ -1,3 +1,4 @@
+import type { VoiceType } from "@/lib/voices";
 import {
   dbRequest,
 } from "@/server/db/client";
@@ -21,9 +22,7 @@ export type MemberEntry = {
   email: string;
   phone: string | null;
   voiceType:
-    | "soprano"
-    | "alto"
-    | "tenor"
+    | VoiceType
     | null;
   isOnline: boolean;
   role: MemberRole;
@@ -43,9 +42,7 @@ type MemberEntryRow = {
   email: string;
   phone: string | null;
   voice_type:
-    | "soprano"
-    | "alto"
-    | "tenor"
+    | VoiceType
     | null;
   is_online: number;
   role: MemberRole;
@@ -62,9 +59,7 @@ export type MemberFormInput = {
   email: string;
   phone?: string | null;
   voiceType?:
-    | "soprano"
-    | "alto"
-    | "tenor"
+    | VoiceType
     | null;
 };
 

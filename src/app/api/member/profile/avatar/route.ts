@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { requireUser } from "@/server/auth/guard";
 
-const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
+const MAX_AVATAR_SIZE = 4 * 1024 * 1024;
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
   if (file.size > MAX_AVATAR_SIZE) {
     return NextResponse.json(
       {
-        message: "La photo ne doit pas dépasser 2 Mo.",
+        message: "La photo est trop lourde.",
       },
       {
         status: 400,

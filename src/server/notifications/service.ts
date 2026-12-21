@@ -2,33 +2,32 @@ import "server-only";
 
 import { getUsersForAdmin } from "@/server/auth/service";
 import { sendEmail } from "@/server/email/service";
-import { createMemberNotification } from "@/server/notifications/repository";
+import { choirSubject, renderEmail } from "@/server/email/template";
+import {
+  createMemberNotification,
+  type NotificationKind,
+} from "@/server/notifications/repository";
 
 type MemberUpdateInput = {
   message: string;
   href: string;
+  kind: NotificationKind;
   createdByUserId: string;
   appUrl: string;
   sendEmail: boolean;
+  subject?: string;
 };
 
 const BATCH_SIZE = 10;
 
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
 export async function notifyMembersOfUpdate({
   message,
   href,
+  kind,
   createdByUserId,
   appUrl,
   sendEmail: shouldSendEmail,
+  subject = "Mise à jour de votre espace membre",
 }: MemberUpdateInput) {
   const users = await getUsersForAdmin();
 
@@ -48,6 +47,7 @@ export async function notifyMembersOfUpdate({
     id: crypto.randomUUID(),
     message,
     href,
+    kind,
     createdByUserId,
     recipientUserIds: recipients.map((recipient) => recipient.id),
     createdAt: new Date().toISOString(),
@@ -63,28 +63,13 @@ export async function notifyMembersOfUpdate({
 
   const destinationUrl = new URL(href, appUrl).toString();
 
-  const safeMessage = escapeHtml(message);
-
-  const emailHtml = `
-    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#18181b;font-size:15px;line-height:1.6">
-      <p>Bonjour,</p>
-
-      <p>${safeMessage}</p>
-
-      <p style="margin-top:24px">
-        <a
-          href="${destinationUrl}"
-          style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600"
-        >
-          Consulter
-        </a>
-      </p>
-
-      <p style="margin-top:28px;color:#71717a;font-size:12px">
-        Chorale Rayon de Soleil Lyon 6
-      </p>
-    </div>
-  `;
+  const email = await renderEmail({
+    paragraphs: [message],
+    button: {
+      label: "Consulter",
+      url: destinationUrl,
+    },
+  });
 
   let emailsSent = 0;
   let emailsFailed = 0;
@@ -103,11 +88,8 @@ export async function notifyMembersOfUpdate({
               },
             ],
 
-            subject: "Mise à jour de votre espace membre",
-
-            text: `${message}\n\nConsulter : ${destinationUrl}`,
-
-            html: emailHtml,
+            subject: choirSubject(subject),
+            ...email,
           });
 
           return true;

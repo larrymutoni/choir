@@ -32,6 +32,7 @@ type SessionRow = {
   system_resources: number;
   system_content: number;
   system_documents: number;
+  system_technical: number;
   system_images: number;
   system_gallery: number;
   system_settings: number;
@@ -53,6 +54,10 @@ type SessionRow = {
     | null;
 
   custom_documents:
+    | number
+    | null;
+
+  custom_technical:
     | number
     | null;
 
@@ -96,28 +101,45 @@ export async function createSession(
     );
   }
 
-  await env.DB.prepare(
-    `
-    INSERT INTO sessions (
-      id,
-      user_id,
-      token_hash,
-      expires_at,
-      created_at,
-      last_seen_at
-    )
-    VALUES (?, ?, ?, ?, ?, ?)
-    `,
-  )
-    .bind(
+  const now =
+    new Date().toISOString();
+
+  await env.DB.batch([
+    env.DB.prepare(
+      `
+      INSERT INTO sessions (
+        id,
+        user_id,
+        token_hash,
+        expires_at,
+        created_at,
+        last_seen_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?)
+      `,
+    ).bind(
       body.id,
       body.userId,
       body.tokenHash,
       body.expiresAt,
-      new Date().toISOString(),
-      new Date().toISOString(),
-    )
-    .run();
+      now,
+      now,
+    ),
+    env.DB.prepare(
+      `
+      INSERT INTO login_events (
+        id,
+        user_id,
+        created_at
+      )
+      VALUES (?, ?, ?)
+      `,
+    ).bind(
+      crypto.randomUUID(),
+      body.userId,
+      now,
+    ),
+  ]);
 
   return json(
     {
@@ -178,6 +200,8 @@ export async function findSession(
           AS system_content,
         roles.documents
           AS system_documents,
+        roles.technical
+          AS system_technical,
         roles.images
           AS system_images,
         roles.gallery
@@ -195,6 +219,8 @@ export async function findSession(
           AS custom_content,
         custom_roles.documents
           AS custom_documents,
+        custom_roles.technical
+          AS custom_technical,
         custom_roles.images
           AS custom_images,
         custom_roles.gallery
@@ -299,6 +325,11 @@ export async function findSession(
     documents: permission(
       row.system_documents,
       row.custom_documents,
+    ),
+
+    technical: permission(
+      row.system_technical,
+      row.custom_technical,
     ),
 
     images: permission(

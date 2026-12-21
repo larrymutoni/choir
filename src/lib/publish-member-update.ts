@@ -1,10 +1,12 @@
 export type MemberUpdateArea =
   | "calendar"
-  | "resources";
+  | "resources"
+  | "gallery";
 
 export async function publishMemberUpdate(
   area: MemberUpdateArea,
   sendEmail = false,
+  detail?: string,
 ) {
   try {
     const response = await fetch(
@@ -20,6 +22,7 @@ export async function publishMemberUpdate(
         body: JSON.stringify({
           area,
           sendEmail,
+          detail: detail?.trim().slice(0, 120) || undefined,
         }),
       },
     );
