@@ -1,177 +1,182 @@
-const DEFAULT_PRIVACY_TEXT = `## Données personnelles utilisées
+const VISITORS_TEXT = `## Ce que le site utilise quand vous le consultez
 
-Le site Internet de la chorale utilise certaines données personnelles nécessaires à son fonctionnement et à la gestion de la vie de la chorale.
+Le site n'utilise ni publicité, ni outil de mesure d'audience, ni cookie de suivi. Vous pouvez le consulter sans donner aucune information.
 
-Les données concernées :
+Pour afficher le site et le protéger, ses hébergeurs traitent des informations techniques : adresse IP, date et heure des visites. Ces informations peuvent être traitées en dehors de l'Union européenne.
 
-- le nom et le prénom des membres ;
-- l'adresse e-mail utilisée pour leur compte ;
-- le numéro de téléphone, s'il a été renseigné ;
-- le pupitre (soprano, alto, ténor…) ;
-- la photo de profil du membre, visible uniquement par les membres connectés ;
-- les informations nécessaires à la gestion de l'accès à l'espace privé, notamment l'état du compte, la date de dernière connexion et, si la double authentification est activée, les appareils de confiance ;
-- le mot de passe, conservé uniquement sous forme d'empreinte cryptographique ;
-- les choix concernant la publication des photos et vidéos ;
-- les informations transmises par les personnes utilisant la page Contact ;
-- les photos et vidéos sur lesquelles une personne est identifiable.
+## Formulaire de contact
 
-## Utilisation des données
+Si vous écrivez à la chorale, elle reçoit votre nom, votre e-mail, votre téléphone si vous le donnez, et votre message.
 
-Ces informations sont utilisées uniquement pour les besoins du site et de la vie de la chorale, notamment pour :
+- Ces informations servent uniquement à vous répondre.
+- Le message n'est pas enregistré sur le site : il est envoyé par e-mail à la chorale, grâce au service Brevo.
+- Il est supprimé quand il n'est plus utile.
 
-- gérer les comptes des membres et leur accès à l'espace privé ;
-- gérer les choix concernant la publication des photos et vidéos ;
-- publier les contenus prévus sur le site public et dans l'espace privé ;
-- répondre aux demandes envoyées à la chorale ;
-- assurer le fonctionnement du site.
+## Photos du site
 
-Les données ne sont pas utilisées à des fins de publicité ou de prospection commerciale.
+Les photos de groupe visibles sur le site sont publiées avec l'accord des personnes reconnaissables. Si vous êtes sur une photo et souhaitez qu'elle soit retirée, écrivez à la chorale.
 
-## Base juridique
-
-Les données utilisées pour gérer les comptes des membres et permettre le fonctionnement de l'espace privé sont traitées dans le cadre de la gestion de la chorale et de ses activités.
-
-La publication des photos et vidéos sur lesquelles une personne est identifiable repose sur son autorisation, recueillie séparément pour le site public et pour l'espace privé.
-
-Les informations transmises via la page Contact sont utilisées pour répondre aux demandes adressées à la chorale.
-
-## Photos et vidéos
-
-Les photos et vidéos de groupe sont publiées en fonction des autorisations données par les membres. Deux autorisations distinctes sont prévues :
-
-- site Internet public : publication de photographies accessibles à toute personne consultant le site ;
-- espace privé réservé aux membres : publication de photographies et de vidéos accessibles uniquement aux membres connectés.
-
-Ces deux autorisations sont indépendantes. Lorsqu'un membre n'autorise pas sa publication dans un contexte donné, la chorale veille à ce qu'il n'y apparaisse pas de manière identifiable.
-
-Si nécessaire, la personne pourra ne pas apparaître sur la photo ou la vidéo lors de sa prise. Si cela n'est pas possible, la photo ou la vidéo pourra être retirée, recadrée ou l'image de la personne masquée.
-
-Une autorisation peut être modifiée ou retirée à tout moment en contactant la chorale à l'adresse indiquée en haut de cette page ou depuis la page Contact.
-
-## Accès aux données et aux contenus
-
-L'espace privé est accessible uniquement aux membres disposant d'un compte et connectés au site. Les membres connectés peuvent accéder aux contenus prévus pour l'espace privé, mais :
-
-- les adresses e-mail des membres ne sont pas affichées aux autres membres ;
-- les données personnelles des autres membres ne sont pas accessibles ;
-- les contenus privés ne sont pas accessibles au public.
-
-Les contenus destinés au site public peuvent, par définition, être consultés par toute personne visitant le site.
-
-## Hébergement et prestataires
-
-Le site fait appel aux prestataires techniques suivants :
+## Prestataires
 
 - Vercel : hébergement des pages du site ;
-- Cloudflare : stockage de la base de données (Cloudflare D1) et des fichiers (Cloudflare R2 : photos, vidéos, fichiers audio et partitions) ;
-- Brevo : envoi des e-mails du site (création de compte, mot de passe, notifications). Brevo reçoit pour cela le nom et l'adresse e-mail du destinataire.
-
-La base de données et les espaces de stockage des fichiers seront configurés avec la juridiction eu de Cloudflare, qui limite leur stockage à l'Union européenne.
-
-Ces réglages concernent la localisation des données stockées. Ils ne signifient pas que l'ensemble des traitements effectués par ces prestataires est limité à l'Union européenne. Le trafic du site et certaines informations techniques liées à ce trafic (adresses IP, dates et heures des requêtes) peuvent être traités en dehors de l'Union européenne.
-
-## Durée de conservation
-
-Les données sont conservées pendant la durée nécessaire à leur utilisation et à la gestion du site et de la chorale.
-
-Lorsqu'un membre quitte la chorale, son compte et les données qui ne sont plus nécessaires à la gestion de son adhésion sont désactivés ou supprimés. Sa photo de profil est également retirée.
-
-Les photos et vidéos déjà publiées peuvent être conservées afin de préserver l'historique des activités de la chorale, tant que leur publication reste autorisée. Si un membre retire son autorisation concernant une photo ou une vidéo, le contenu concerné est retiré ou modifié dans les meilleurs délais.
-
-Durées de conservation :
-
-- compte membre (nom, prénom, e-mail, téléphone, pupitre, informations du compte et mot de passe) : pendant la durée de l'adhésion ;
-- photo de profil : pendant la durée de l'adhésion ;
-- choix concernant les photos et vidéos : tant que nécessaire pour gérer la publication et conserver la preuve du choix ;
-- photos et vidéos publiées : tant que leur publication reste autorisée et que les contenus sont conservés dans la galerie ;
-- fichiers audio et partitions : tant qu'ils sont mis à disposition des membres ;
-- informations du calendrier : tant qu'elles sont utiles au site ;
-- messages du formulaire de contact : pendant le traitement, puis suppression lorsqu'ils ne sont plus nécessaires.
-
-## Sécurité
-
-Les données et les fichiers sont stockés dans des espaces protégés. Le site prévoit notamment :
-
-- une authentification pour accéder à l'espace privé, avec une double authentification possible ;
-- une séparation entre les contenus publics et privés ;
-- un contrôle des droits d'accès.
-
-Les mots de passe ne sont pas conservés en clair. Ils sont enregistrés sous une forme cryptographique permettant l'authentification sans permettre de retrouver le mot de passe d'origine.
-
-## Suivi de l'utilisation du site
-
-Le site ne met pas en place de publicité ni d'outils destinés à suivre le comportement des visiteurs à des fins publicitaires ou de profilage.
-
-Le fonctionnement et la sécurité du site peuvent toutefois nécessiter le traitement de certaines informations techniques liées aux connexions et au trafic, notamment des adresses IP. Ces traitements peuvent être réalisés par les prestataires techniques cités plus haut.
+- Cloudflare : stockage des données et des fichiers ;
+- Brevo : envoi des e-mails.
 
 ## Vos droits
 
-Chaque personne peut demander, selon les conditions prévues par la réglementation :
+Vous pouvez demander à consulter, corriger ou supprimer les informations vous concernant, en écrivant à l'adresse indiquée en haut de cette page.
 
-- l'accès aux données personnelles la concernant ;
-- la correction d'une donnée inexacte ;
-- la suppression de données lorsque leur conservation n'est plus nécessaire ;
-- la modification ou le retrait de son autorisation concernant la publication de photos ou de vidéos sur lesquelles elle est identifiable.
+Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL.`;
 
-Le site ne prévoit pas de gestion personnalisée permettant de conserver un compte tout en suspendant certaines utilisations de ses données. Lorsqu'un membre ne souhaite plus que ses données personnelles soient utilisées, son compte est désactivé et les données qui ne sont plus nécessaires sont supprimées.
+const MEMBERS_TEXT = `## Données de votre compte
 
-Pour toute question ou demande, il suffit de contacter la chorale à l'adresse indiquée en haut de cette page. Les demandes seront traitées dans les meilleurs délais.
+- nom, prénom et adresse e-mail ;
+- téléphone, si vous le donnez ;
+- pupitre ;
+- photo de profil, si vous en ajoutez une, visible seulement par les membres connectés ;
+- rôle dans la chorale et état du compte ;
+- mot de passe, enregistré sous une forme qui ne permet pas de le retrouver ;
+- double authentification et appareils de confiance, si vous l'activez.
 
-## Réclamation auprès de la CNIL
+## Votre activité dans l'espace membre
 
-Si, après avoir contacté la chorale, une personne estime que ses droits ne sont pas respectés, elle peut adresser une réclamation à la Commission nationale de l'informatique et des libertés (CNIL).
+- la date et l'heure de vos connexions ;
+- vos confirmations de lecture et vos signatures de documents : nom, réponses et date, y compris celles enregistrées par un responsable à partir d'un formulaire papier ;
+- les notifications reçues, et si vous les avez lues.
 
-## Mise à jour de cette page
+## Photos et vidéos
 
-Cette page pourra être mise à jour si le fonctionnement du site, les données utilisées ou les services techniques évoluent. La date de dernière mise à jour est indiquée en haut de cette page.`;
+Les photos et vidéos où vous êtes reconnaissable sont publiées selon vos choix, donnés séparément pour :
+
+- le site public, visible par tout le monde ;
+- l'espace membre, visible seulement par les membres connectés.
+
+Vous pouvez changer vos choix à tout moment dans la page Documents, ou en écrivant à la chorale. Si vous retirez votre accord, la photo ou la vidéo est retirée, recadrée, ou votre image est masquée.
+
+## À quoi servent ces données
+
+- gérer votre compte et votre accès à l'espace membre ;
+- vous envoyer les e-mails du site : compte, sécurité, mises à jour ;
+- vous prévenir des nouveautés : calendrier, répertoire, galerie, documents, messages ;
+- garder la trace des documents lus et signés ;
+- compter les connexions par mois, pour suivre l'utilisation du site.
+
+Ces données ne servent jamais à de la publicité.
+
+## Qui peut les voir
+
+- Les autres membres ne voient ni votre e-mail ni votre téléphone.
+- Les responsables qui gèrent les membres ou les documents voient ce qui leur est nécessaire pour cette gestion.
+- Rien de l'espace membre n'est visible par le public.
+
+## Prestataires
+
+- Vercel : hébergement des pages ;
+- Cloudflare : base de données et fichiers (photos, audios, partitions, documents) ;
+- Brevo : envoi des e-mails. Brevo reçoit pour cela votre nom et votre e-mail.
+
+Ces prestataires peuvent traiter certaines données en dehors de l'Union européenne.
+
+## Combien de temps
+
+- compte, pupitre et photo de profil : tant que vous êtes membre ;
+- lectures et signatures de documents : tant que le document est en ligne et que votre compte existe, pour garder la preuve de votre choix ;
+- notifications : supprimées avec votre compte ;
+- connexions : si votre compte est supprimé, elles ne sont plus liées à votre nom ;
+- photos et vidéos : tant que leur publication est autorisée.
+
+Quand vous quittez la chorale, votre compte est désactivé ou supprimé, avec les données qui ne sont plus nécessaires.
+
+## Sécurité
+
+- l'espace membre est protégé par un mot de passe, avec une double authentification possible ;
+- trop d'essais de connexion ratés bloquent l'accès pendant un moment ;
+- chaque responsable n'a accès qu'aux parties qu'il gère.
+
+## Vos droits
+
+Vous pouvez demander à consulter, corriger ou supprimer vos données, ou changer vos choix sur les photos, en écrivant à l'adresse indiquée en haut de cette page. Vous pouvez aussi corriger vous-même votre profil dans Mon compte.
+
+Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL.`;
+
+export const PRIVACY_DATE_KEYS: Record<string, string> = {
+  privacy_visitors_text: "privacy_visitors_updated_at",
+  privacy_members_text: "privacy_members_updated_at",
+};
 
 export const PRIVACY_DEFAULTS: Record<string, string> = {
   privacy_owner: "Chorale Rayon de Soleil Lyon 6",
   privacy_contact_email: "rayondesoleillyon6@proton.me",
-  privacy_updated_at: "19 décembre 2026",
-  privacy_text: DEFAULT_PRIVACY_TEXT,
+  privacy_visitors_updated_at: "21 décembre 2026",
+  privacy_members_updated_at: "21 décembre 2026",
+  privacy_visitors_text: VISITORS_TEXT,
+  privacy_members_text: MEMBERS_TEXT,
+  legal_address: "",
+  legal_director: "",
+  legal_rna: "",
+  legal_host: "Vercel Inc.\n440 N Barranca Ave #4133\nCovina, CA 91723, États-Unis\nhttps://vercel.com",
 };
 
-export const PRIVACY_ADMIN_PAGE = {
+type AdminGroup = {
+  id: string;
+  title: string;
+  imageKey?: string;
+  imageLabel?: string;
+  fields: {
+    key: string;
+    label: string;
+    type: "text" | "textarea" | "document";
+    rows?: number;
+  }[];
+};
+
+export const PRIVACY_ADMIN_PAGE: { id: string; label: string; groups: AdminGroup[] } = {
   id: "privacy",
-  label: "Vie privée",
+  label: "Vie privée et mentions légales",
   groups: [
     {
-      id: "privacy-header",
-      title: "En-tête",
+      id: "privacy-association",
+      title: "Association",
       fields: [
-        {
-          key: "privacy_owner",
-          label: "Responsable du traitement",
-          type: "text" as const,
-        },
-        {
-          key: "privacy_contact_email",
-          label: "Adresse de contact",
-          type: "text" as const,
-        },
-        {
-          key: "privacy_updated_at",
-          label: "Date de dernière mise à jour",
-          type: "text" as const,
-        },
+        { key: "privacy_owner", label: "Nom de l'association", type: "text" },
+        { key: "privacy_contact_email", label: "E-mail de contact", type: "text" },
+        { key: "legal_address", label: "Adresse du siège", type: "text" },
+        { key: "legal_director", label: "Responsable de la publication", type: "text" },
+        { key: "legal_rna", label: "Numéro RNA (facultatif)", type: "text" },
       ],
     },
     {
-      id: "privacy-content",
-      title: "Texte de la page",
+      id: "privacy-visitors",
+      title: "Vie privée : visiteurs",
       fields: [
-        {
-          key: "privacy_text",
-          label:
-            "## au début d'une ligne = titre de section, - au début d'une ligne = puce, ligne vide = nouveau paragraphe",
-          type: "textarea" as const,
-          rows: 40,
-        },
+        { key: "privacy_visitors_text", label: "Texte de la page", type: "document" as const, rows: 24 },
+      ],
+    },
+    {
+      id: "privacy-members",
+      title: "Vie privée : membres",
+      fields: [
+        { key: "privacy_members_text", label: "Texte de la page", type: "document" as const, rows: 24 },
+      ],
+    },
+    {
+      id: "privacy-host",
+      title: "Mentions légales : hébergeur",
+      fields: [
+        { key: "legal_host", label: "Hébergeur du site", type: "textarea" as const, rows: 4 },
       ],
     },
   ],
 };
+
+export function formatUpdateDate(date: Date) {
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  }).format(date);
+}
 
 export type PrivacyBlock =
   | { type: "paragraph"; text: string }

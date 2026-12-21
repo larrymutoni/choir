@@ -167,11 +167,11 @@ export default function RegisterPage() {
           <p className="text-sm text-gray-600">
             En créant votre compte, vous confirmez avoir pris connaissance de la page{" "}
             <Link
-              href="/vie-privee"
+              href="/vie-privee/membres"
               target="_blank"
               className="font-semibold text-[#687a5e] underline decoration-[#687a5e]/40 underline-offset-4 transition hover:decoration-[#687a5e]"
             >
-              Vie privée
+              Vie privée des membres
             </Link>
             .
           </p>

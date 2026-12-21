@@ -12,6 +12,7 @@ export async function sendMemberInvitationEmail(
       paragraphs: [
         "Votre adresse e-mail a été ajoutée à la liste des membres de la chorale.",
         "Vous pouvez maintenant créer votre compte, avec cette même adresse e-mail.",
+        `Pour savoir comment vos données sont utilisées : ${new URL(registrationUrl).origin}/vie-privee/membres`,
       ],
       button: {
         label: "Créer mon compte",

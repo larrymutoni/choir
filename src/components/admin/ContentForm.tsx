@@ -14,6 +14,8 @@ import {
   PageImageEditor,
 } from "@/components/admin/PageImageEditor";
 
+import { DocumentTextField } from "@/components/admin/DocumentTextField";
+
 import {
   ContactPageFields,
   type ContactPageData,
@@ -23,7 +25,7 @@ type ContentField = {
   key: string;
   label: string;
   value: string;
-  type: "text" | "textarea";
+  type: "text" | "textarea" | "document";
   rows?: number;
 };
 
@@ -586,7 +588,15 @@ export function ContentForm({
 
                   <div className="grid max-w-2xl gap-4">
                     {group.fields.map(
-                      (field) => (
+                      (field) => field.type === "document" ? (
+                        <DocumentTextField
+                          key={field.key}
+                          label={field.label}
+                          rows={field.rows}
+                          value={values[field.key] ?? ""}
+                          onChange={(value) => updateValue(field.key, value)}
+                        />
+                      ) : (
                         <label
                           key={
                             field.key
