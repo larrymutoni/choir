@@ -1,5 +1,8 @@
 import "server-only";
 
+import { unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
+
 import { hasRolePermission } from "@/lib/permissions";
 import { listSiteContent, updateSiteContent } from "@/server/content/repository";
 
@@ -9,6 +12,8 @@ export type Maintenance = {
 };
 
 export async function getMaintenance(): Promise<Maintenance> {
+  await connection();
+
   try {
     const items = await listSiteContent();
     const value = (key: string) => items.find((item) => item.key === key)?.value ?? "";
@@ -18,6 +23,7 @@ export async function getMaintenance(): Promise<Maintenance> {
       message: value("maintenance_message"),
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Maintenance state:", error);
 
     return { enabled: false, message: "" };
