@@ -8,6 +8,7 @@ import {
   Download,
   FileUp,
   Mail,
+  Megaphone,
   MoreHorizontal,
   Pencil,
   Phone,
@@ -33,6 +34,9 @@ import {
   MemberImportDialog,
 } from "@/components/directory/MemberImportDialog";
 
+import { MemberPhoto } from "@/components/directory/MemberPhoto";
+import { MemberMessageModal } from "@/components/notifications/MemberMessageModal";
+
 import {
   RoleManagementModal,
 } from "@/components/directory/RoleManagementModal";
@@ -44,6 +48,13 @@ import {
 import {
   useResizableColumns,
 } from "@/components/ui/useResizableColumns";
+
+import {
+  VOICE_LABELS,
+  VOICE_TYPES,
+  type VoiceType,
+  voiceLabel,
+} from "@/lib/voices";
 
 type Role =
   | "member"
@@ -66,11 +77,7 @@ type MemberEntry = {
   email: string;
   phone: string | null;
 
-  voiceType:
-    | "soprano"
-    | "alto"
-    | "tenor"
-    | null;
+  voiceType: VoiceType | null;
 
   isOnline: boolean;
 
@@ -206,24 +213,6 @@ function roleLabel(
   }
 
   return "Membre";
-}
-
-function voiceLabel(
-  value: MemberEntry["voiceType"],
-) {
-  if (value === "soprano") {
-    return "Soprano";
-  }
-
-  if (value === "alto") {
-    return "Alto";
-  }
-
-  if (value === "tenor") {
-    return "Ténor";
-  }
-
-  return "Non renseigné";
 }
 
 function memberRoleValue(
@@ -535,6 +524,11 @@ export function MemberDirectory() {
   const [
     rolesOpen,
     setRolesOpen,
+  ] = useState(false);
+
+  const [
+    messageOpen,
+    setMessageOpen,
   ] = useState(false);
 
   const [
@@ -1606,7 +1600,7 @@ export function MemberDirectory() {
           </p>
 
           {canManage && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {canManageSuperAdminRoles && (
                 <button
                   type="button"
@@ -1641,6 +1635,34 @@ export function MemberDirectory() {
                     : "Photos membres"}
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() =>
+                  setMessageOpen(true)
+                }
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+              >
+                <Megaphone
+                  size={16}
+                />
+                Message
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  window.location.assign(
+                    "/api/member/members/export",
+                  )
+                }
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+              >
+                <Download
+                  size={16}
+                />
+                Exporter
+              </button>
 
               <button
                 type="button"
@@ -2649,27 +2671,22 @@ export function MemberDirectory() {
             <div className="min-h-0 flex-1 overflow-y-auto p-5">
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="flex items-center gap-4">
-                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-base font-semibold text-white">
-                    <span>
-                      {initials(
-                        selected,
-                      )}
-                    </span>
-
-                    {selected.userId && (
-                      <img
-                        src={`/api/member/members/avatar/${encodeURIComponent(
-                          selected.userId,
-                        )}`}
-                        alt=""
-                        className="absolute inset-0 h-full w-full object-cover"
-                        onError={(event) => {
-                          event.currentTarget.style.display =
-                            "none";
-                        }}
-                      />
-                    )}
-                  </div>
+                  {selected.userId ? (
+                    <MemberPhoto
+                      key={selected.userId}
+                      userId={selected.userId}
+                      initials={initials(selected)}
+                      canEdit={
+                        canManageRoles &&
+                        (canManageSuperAdminRoles ||
+                          selected.role !== "super_admin")
+                      }
+                    />
+                  ) : (
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-900 text-base font-semibold text-white">
+                      {initials(selected)}
+                    </div>
+                  )}
 
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate text-lg font-semibold text-slate-950">
@@ -3092,15 +3109,11 @@ export function MemberDirectory() {
                     <option value="">
                       Non renseigné
                     </option>
-                    <option value="soprano">
-                      Soprano
-                    </option>
-                    <option value="alto">
-                      Alto
-                    </option>
-                    <option value="tenor">
-                      Ténor
-                    </option>
+                    {VOICE_TYPES.map((voice) => (
+                      <option key={voice} value={voice}>
+                        {VOICE_LABELS[voice]}
+                      </option>
+                    ))}
                   </select>
                 </label>
 
@@ -3231,6 +3244,14 @@ export function MemberDirectory() {
             </form>
           </div>
         </div>
+      )}
+
+      {messageOpen && (
+        <MemberMessageModal
+          onClose={() =>
+            setMessageOpen(false)
+          }
+        />
       )}
 
       <RoleManagementModal

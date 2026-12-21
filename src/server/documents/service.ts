@@ -253,6 +253,7 @@ export async function publishDocument(
     await notifyMembersOfUpdate({
       message: `Nouveau document : ${row.title}`,
       href: "/membre/documents",
+      kind: "documents",
       createdByUserId: session.user_id,
       appUrl: options.appUrl,
       sendEmail: true,
@@ -325,6 +326,7 @@ export async function respondToDocument(session: DocumentsSession, id: string, a
         id: crypto.randomUUID(),
         message: `${name} a changé sa réponse : ${row.title}`,
         href: "/membre/documents",
+        kind: "documents",
         createdByUserId: session.user_id,
         recipientUserIds: managers.map((user) => user.id),
         createdAt: new Date().toISOString(),

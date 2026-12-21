@@ -4,6 +4,7 @@ export type RolePermissionKey =
   | "resources"
   | "content"
   | "documents"
+  | "technical"
   | "images"
   | "gallery"
   | "settings";
@@ -29,6 +30,7 @@ export const EMPTY_ROLE_PERMISSIONS: RolePermissions = {
   resources: false,
   content: false,
   documents: false,
+  technical: false,
   images: false,
   gallery: false,
   settings: false,
@@ -40,6 +42,7 @@ export const SUPER_ADMIN_ROLE_PERMISSIONS: RolePermissions = {
   resources: true,
   content: true,
   documents: true,
+  technical: true,
   images: true,
   gallery: true,
   settings: true,
@@ -68,6 +71,7 @@ export const PERMISSION_LABELS: Record<
   resources: "Gérer le répertoire",
   content: "Gérer les pages du site",
   documents: "Gérer les documents",
+  technical: "Administration technique",
   images: "Images",
   gallery: "Gérer la galerie",
   settings: "Paramètres",
@@ -93,6 +97,7 @@ export function normalizeRolePermissions(
     resources: raw.resources === true,
     content: raw.content === true,
     documents: raw.documents === true,
+    technical: raw.technical === true,
     images: raw.images === true,
     gallery: raw.gallery === true,
     settings: raw.settings === true,
@@ -159,6 +164,7 @@ export function hasAnyManagementPermission(
     subject.permissions?.resources === true ||
     subject.permissions?.content === true ||
     subject.permissions?.documents === true ||
+    subject.permissions?.technical === true ||
     subject.permissions?.gallery === true
   );
 }

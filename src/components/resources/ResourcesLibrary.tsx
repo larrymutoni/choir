@@ -2115,6 +2115,7 @@ function EditSongModal({
       await publishMemberUpdate(
         "resources",
         notifyMembers,
+        title,
       );
 
       await onSaved();
@@ -2542,6 +2543,7 @@ function CreateSongModal({
       await publishMemberUpdate(
         "resources",
         notifyMembers,
+        title,
       );
 
       await onCreated(
@@ -2562,6 +2564,7 @@ function CreateSongModal({
         await publishMemberUpdate(
           "resources",
           notifyMembers,
+          title,
         );
 
         await onCreated(
@@ -3053,6 +3056,7 @@ function UploadFilesModal({
       await publishMemberUpdate(
         "resources",
         notifyMembers,
+        song.title,
       );
 
       await onComplete();

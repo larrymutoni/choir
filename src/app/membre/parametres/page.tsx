@@ -44,7 +44,7 @@ export default async function AccountPage() {
       </h1>
 
       <AccountSettings
-        profile={{ ...profile, roleName: session.role_name, voiceType: ownMember?.voiceType ?? null }}
+        profile={{ ...profile, roleName: session.role_name, voiceType: ownMember ? ownMember.voiceType : undefined }}
         initialEnabled={
           security.twoFactorEnabled
         }

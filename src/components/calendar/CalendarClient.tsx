@@ -1170,6 +1170,7 @@ export function CalendarClient({
       void publishMemberUpdate(
         "calendar",
         notifyMembers,
+        payload.title,
       );
 
       const savedDate =
@@ -1373,6 +1374,7 @@ export function CalendarClient({
           void publishMemberUpdate(
             "calendar",
             notifyMembers,
+            pendingScopeAction.title,
           );
         }
       } else {
@@ -1879,6 +1881,7 @@ export function CalendarClient({
                 void publishMemberUpdate(
                   "calendar",
                   false,
+                  payload.title,
                 );
               } catch {
                 info.revert();

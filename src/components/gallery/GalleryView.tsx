@@ -24,6 +24,9 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { NotifyMembersField } from "@/components/notifications/NotifyMembersField";
+import { publishMemberUpdate } from "@/lib/publish-member-update";
+
 type Album = {
   id: string;
   title: string;
@@ -471,6 +474,7 @@ export function GalleryView({ albums, media, canManage }: Props) {
   const [newAlbumTitle, setNewAlbumTitle] = useState("");
   const [newAlbumDate, setNewAlbumDate] = useState(today());
   const [uploading, setUploading] = useState(false);
+  const [notifyMembers, setNotifyMembers] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
 
@@ -969,6 +973,7 @@ export function GalleryView({ albums, media, canManage }: Props) {
     setFiles([]);
     setNewAlbumTitle("");
     setNewAlbumDate(today());
+    setNotifyMembers(false);
     setProgress("");
     setError("");
   }
@@ -1016,6 +1021,10 @@ export function GalleryView({ albums, media, canManage }: Props) {
     setUploading(true);
     setError("");
     let duplicates = 0;
+    const albumTitle =
+      destination === "__new"
+        ? newAlbumTitle.trim()
+        : albums.find((album) => album.id === destination)?.title ?? "";
 
     try {
       let albumId = destination && destination !== "__new" ? destination : "";
@@ -1080,6 +1089,10 @@ export function GalleryView({ albums, media, canManage }: Props) {
         if (!uploadResponse.ok) {
           throw new Error(result.error ?? result.message ?? `Impossible d’envoyer ${file.name}.`);
         }
+      }
+
+      if (albumId && duplicates < files.length) {
+        await publishMemberUpdate("gallery", notifyMembers, albumTitle);
       }
 
       setAddOpen(false);
@@ -1614,6 +1627,8 @@ export function GalleryView({ albums, media, canManage }: Props) {
           onDestination={setDestination}
           onNewAlbumTitle={setNewAlbumTitle}
           onNewAlbumDate={setNewAlbumDate}
+          notifyMembers={notifyMembers}
+          onNotifyMembers={setNotifyMembers}
           onSubmit={submitMedia}
         />
       )}
@@ -2197,11 +2212,14 @@ function UploadModal(props: {
   onDestination: (value: string) => void;
   onNewAlbumTitle: (value: string) => void;
   onNewAlbumDate: (value: string) => void;
+  notifyMembers: boolean;
+  onNotifyMembers: (value: boolean) => void;
   onSubmit: () => void;
 }) {
   const {
     albums, files, destination, newAlbumTitle, newAlbumDate, uploading, progress, error,
-    onClose, onAddFiles, onRemoveFile, onDestination, onNewAlbumTitle, onNewAlbumDate, onSubmit,
+    onClose, onAddFiles, onRemoveFile, onDestination, onNewAlbumTitle, onNewAlbumDate,
+    notifyMembers, onNotifyMembers, onSubmit,
   } = props;
 
   return (
@@ -2261,6 +2279,11 @@ function UploadModal(props: {
                 </div>
               )}
 
+              {destination !== "" && (
+                <div className="mt-3">
+                  <NotifyMembersField checked={notifyMembers} onCheckedChange={onNotifyMembers} disabled={uploading} />
+                </div>
+              )}
             </div>
 
             {error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}

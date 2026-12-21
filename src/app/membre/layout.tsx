@@ -1,5 +1,8 @@
 import { PersistentResourcePlayer } from "@/components/resources/PersistentResourcePlayer";
 import { DocumentsPrompt } from "@/components/documents/DocumentsPrompt";
+import { MaintenanceNotice } from "@/components/technical/MaintenanceNotice";
+import { MaintenanceScreen } from "@/components/technical/MaintenanceScreen";
+import { canBypassMaintenance, getMaintenance } from "@/server/maintenance";
 
 import {
   DashboardShell,
@@ -24,6 +27,20 @@ export default async function MemberLayout({
 }) {
   const session =
     await requireUser();
+
+  const maintenance =
+    await getMaintenance();
+
+  if (
+    maintenance.enabled &&
+    !canBypassMaintenance(session)
+  ) {
+    return (
+      <MaintenanceScreen
+        message={maintenance.message}
+      />
+    );
+  }
 
   const profile =
     await getAccountProfile(
@@ -64,6 +81,7 @@ export default async function MemberLayout({
     >
       {children}
       <DocumentsPrompt />
+      {maintenance.enabled && <MaintenanceNotice />}
       </DashboardShell>
     </PersistentResourcePlayer>
   );

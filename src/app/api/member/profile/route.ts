@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+
+import { VOICE_TYPES } from "@/lib/voices";
 import { getCurrentSession } from "@/server/auth/session";
 import { updateMemberProfile } from "@/server/auth/service";
 
@@ -8,6 +10,7 @@ const schema = z.object({
   lastname: z.string().trim().min(2).max(80),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().max(30).optional().nullable(),
+  voiceType: z.enum(VOICE_TYPES).nullable().optional(),
 });
 
 export async function PATCH(request: Request) {

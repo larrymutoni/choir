@@ -17,6 +17,7 @@ export type DashboardIconKey =
   | "images"
   | "siteGallery"
   | "documents"
+  | "technical"
   | "settings";
 
 export type DashboardNavigationItem = {
@@ -73,6 +74,13 @@ export const dashboardNavigationItems:
       iconKey: "content",
       group: "management",
       permission: "content",
+    },
+    {
+      label: "Administration technique",
+      href: "/admin/technique",
+      iconKey: "technical",
+      group: "management",
+      permission: "technical",
     },
   ];
 

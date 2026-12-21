@@ -1,3 +1,4 @@
+import type { VoiceType } from "@/lib/voices";
 import { dbRequest } from "@/server/db/client";
 import type { RolePermissions } from "@/lib/permissions";
 
@@ -205,6 +206,7 @@ export async function updateUserProfile(
     lastname: string;
     email: string;
     phone?: string | null;
+    voiceType?: VoiceType | null;
   },
 ) {
   return dbRequest<{ ok: true }>("/v1/users/profile", {

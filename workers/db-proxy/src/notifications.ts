@@ -1,5 +1,7 @@
 import { Env, json, readJson } from "./http";
 
+const KINDS = ["calendar", "resources", "gallery", "documents", "message"];
+
 export async function createNotification(
   request: Request,
   env: Env,
@@ -8,6 +10,7 @@ export async function createNotification(
     id?: string;
     message?: string;
     href?: string;
+    kind?: string;
     createdByUserId?: string;
     recipientUserIds?: string[];
     createdAt?: string;
@@ -15,6 +18,7 @@ export async function createNotification(
 
   const message = body.message?.trim();
   const href = body.href?.trim();
+  const kind = body.kind ?? "message";
 
   const recipientUserIds = [
     ...new Set(body.recipientUserIds ?? []),
@@ -29,6 +33,7 @@ export async function createNotification(
     !message ||
     !href ||
     !href.startsWith("/") ||
+    !KINDS.includes(kind) ||
     !body.createdByUserId ||
     recipientUserIds.length === 0
   ) {
@@ -50,15 +55,17 @@ export async function createNotification(
           id,
           message,
           href,
+          kind,
           created_by_user_id,
           created_at
         )
-        VALUES (?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?)
       `,
     ).bind(
       body.id,
       message,
       href,
+      kind,
       body.createdByUserId,
       createdAt,
     ),
@@ -107,11 +114,15 @@ export async function listUnreadNotifications(
         notifications.id,
         notifications.message,
         notifications.href,
-        notifications.created_at
+        notifications.kind,
+        notifications.created_at,
+        TRIM(COALESCE(users.firstname, '') || ' ' || COALESCE(users.lastname, '')) AS author
       FROM notification_recipients
       JOIN notifications
         ON notifications.id =
            notification_recipients.notification_id
+      LEFT JOIN users
+        ON users.id = notifications.created_by_user_id
       WHERE notification_recipients.user_id = ?
         AND notification_recipients.seen_at IS NULL
       ORDER BY notifications.created_at DESC
@@ -133,7 +144,28 @@ export async function markNotificationSeen(
   const body = await readJson<{
     notificationId?: string;
     userId?: string;
+    all?: boolean;
   }>(request);
+
+  if (body.all === true && body.userId) {
+    await env.DB.prepare(
+      `
+        UPDATE notification_recipients
+        SET seen_at = ?
+        WHERE user_id = ?
+          AND seen_at IS NULL
+      `,
+    )
+      .bind(
+        new Date().toISOString(),
+        body.userId,
+      )
+      .run();
+
+    return json({
+      ok: true,
+    });
+  }
 
   if (!body.notificationId || !body.userId) {
     return json(

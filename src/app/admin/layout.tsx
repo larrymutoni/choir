@@ -14,6 +14,10 @@ import {
   getAccountProfile,
 } from "@/server/auth/account";
 
+import { MaintenanceNotice } from "@/components/technical/MaintenanceNotice";
+import { MaintenanceScreen } from "@/components/technical/MaintenanceScreen";
+import { canBypassMaintenance, getMaintenance } from "@/server/maintenance";
+
 export default async function AdminLayout({
   children,
 }: {
@@ -21,6 +25,20 @@ export default async function AdminLayout({
 }) {
   const session =
     await requireAdmin();
+
+  const maintenance =
+    await getMaintenance();
+
+  if (
+    maintenance.enabled &&
+    !canBypassMaintenance(session)
+  ) {
+    return (
+      <MaintenanceScreen
+        message={maintenance.message}
+      />
+    );
+  }
 
   const profile =
     await getAccountProfile(
@@ -59,6 +77,7 @@ export default async function AdminLayout({
       }}
     >
       {children}
+      {maintenance.enabled && <MaintenanceNotice />}
     </DashboardShell>
   );
 }

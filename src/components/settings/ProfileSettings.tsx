@@ -19,6 +19,18 @@ import {
   useRouter,
 } from "next/navigation";
 
+import {
+  MAX_PICKED_PHOTO_SIZE,
+  resizePhoto,
+} from "@/lib/resize-image";
+
+import {
+  VOICE_LABELS,
+  VOICE_TYPES,
+  type VoiceType,
+  voiceLabel,
+} from "@/lib/voices";
+
 export type AccountProfile = {
   id: string;
   firstname: string;
@@ -27,7 +39,7 @@ export type AccountProfile = {
   phone: string | null;
   avatarKey: string | null;
   roleName?: string;
-  voiceType?: "soprano" | "alto" | "tenor" | null;
+  voiceType?: VoiceType | null;
   role:
     | "member"
     | "admin"
@@ -75,6 +87,10 @@ export function ProfileSettings({
     useState(profile.email);
   const [phone, setPhone] =
     useState(profile.phone ?? "");
+  const [voiceType, setVoiceType] =
+    useState<VoiceType | "">(
+      profile.voiceType ?? "",
+    );
   const [avatarKey, setAvatarKey] =
     useState<string | null>(
       profile.avatarKey,
@@ -125,6 +141,9 @@ export function ProfileSettings({
               email.trim(),
             phone:
               phone.trim() || null,
+            ...(profile.voiceType !== undefined && {
+              voiceType: voiceType || null,
+            }),
           }),
         },
       );
@@ -183,10 +202,10 @@ export function ProfileSettings({
 
     if (
       file.size >
-      2 * 1024 * 1024
+      MAX_PICKED_PHOTO_SIZE
     ) {
       setAvatarError(
-        "La photo ne doit pas dépasser 2 Mo.",
+        "La photo ne doit pas dépasser 20 Mo.",
       );
       return;
     }
@@ -196,7 +215,10 @@ export function ProfileSettings({
     try {
       const body =
         new FormData();
-      body.set("file", file);
+      body.set(
+        "file",
+        await resizePhoto(file),
+      );
 
       const response = await fetch(
         "/api/member/profile/avatar",
@@ -343,13 +365,7 @@ export function ProfileSettings({
           <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-center">
             <p className="text-[11px] font-semibold text-slate-500">Pupitre</p>
             <p className="text-sm font-semibold text-slate-800">
-              {profile.voiceType === "soprano"
-                ? "Soprano"
-                : profile.voiceType === "alto"
-                  ? "Alto"
-                  : profile.voiceType === "tenor"
-                    ? "Ténor"
-                    : "Non renseigné"}
+              {voiceLabel(voiceType || null)}
             </p>
           </div>
 
@@ -481,6 +497,30 @@ export function ProfileSettings({
               />
             </div>
           </label>
+
+          {profile.voiceType !== undefined && (
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold text-slate-600">
+                Pupitre
+              </span>
+              <select
+                value={voiceType}
+                onChange={(event) =>
+                  setVoiceType(
+                    event.target.value as VoiceType | "",
+                  )
+                }
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500"
+              >
+                <option value="">Non renseigné</option>
+                {VOICE_TYPES.map((voice) => (
+                  <option key={voice} value={voice}>
+                    {VOICE_LABELS[voice]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-4 border-t border-slate-100 px-5 py-4">

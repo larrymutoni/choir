@@ -48,6 +48,7 @@ import {
 } from "./emails";
 
 import { createSession, deleteSession, findSession } from "./sessions";
+import { technicalStats } from "./technical";
 
 import {
   consumeTwoFactorChallenge,
@@ -523,6 +524,10 @@ export default {
 
       if (request.method === "PATCH" && url.pathname === "/v1/users/role") {
         return updateUserRole(request, env);
+      }
+
+      if (request.method === "GET" && url.pathname === "/v1/technical/stats") {
+        return technicalStats(request, env);
       }
 
       if (request.method === "PATCH" && url.pathname === "/v1/users/profile") {

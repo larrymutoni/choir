@@ -2,6 +2,8 @@ import { hasRolePermission } from "@/lib/permissions";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { VOICE_TYPES } from "@/lib/voices";
+
 import { getCurrentSession } from "@/server/auth/session";
 
 import { sendMemberInvitationEmail } from "@/server/email/member";
@@ -44,11 +46,7 @@ const memberSchema = z.object({
     .optional(),
 
   voiceType: z
-    .enum([
-      "soprano",
-      "alto",
-      "tenor",
-    ])
+    .enum(VOICE_TYPES)
     .nullable()
     .optional(),
 });
