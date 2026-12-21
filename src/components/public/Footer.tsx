@@ -87,6 +87,13 @@ export async function Footer() {
             >
               Vie privée
             </Link>
+            {" · "}
+            <Link
+              href="/mentions-legales"
+              className="font-semibold text-[#d8bf7a] underline decoration-[#d8bf7a]/40 underline-offset-4 transition hover:decoration-[#d8bf7a]"
+            >
+              Mentions légales
+            </Link>
           </p>
 
           <a

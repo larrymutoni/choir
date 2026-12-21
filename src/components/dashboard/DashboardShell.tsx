@@ -304,7 +304,7 @@ export function DashboardShell({ children, links, user }: DashboardShellProps) {
           </a>
 
           <a
-            href="/vie-privee"
+            href="/vie-privee/membres"
             target="_blank"
             rel="noopener noreferrer"
             className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
